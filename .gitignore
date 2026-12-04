@@ -1,0 +1,8 @@
+# never commit company source workbooks or generated data
+data/
+snapshots/
+*.xlsx
+!templates/*.xlsx
+~$*
+*.pbix.bak
+__pycache__/
