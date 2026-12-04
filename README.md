@@ -4,7 +4,7 @@ Digital support for the factory's weekly WOR meeting: SHE, Purchasing and Engine
 
 - **Specification:** [CLAUDE.md](CLAUDE.md) (development baseline)
 - **Plan:** [docs/phase1-blueprint.md](docs/phase1-blueprint.md)
-- **Built so far:** WOR register + Power Query ([docs/register-and-powerquery.md](docs/register-and-powerquery.md)), KPI model and report pages ([docs/kpi-model-and-report.md](docs/kpi-model-and-report.md)). Waiting for the SHE and Purchasing workbooks.
+- **Built so far:** WOR register + Power Query ([docs/register-and-powerquery.md](docs/register-and-powerquery.md)), KPI model and report pages ([docs/kpi-model-and-report.md](docs/kpi-model-and-report.md)), acceptance test plan ([docs/test-plan.md](docs/test-plan.md)) and operating guide ([docs/operating-guide.md](docs/operating-guide.md)). Waiting for the SHE and Purchasing workbooks.
 
 Phase 1 only. Investment management (Phase 2) and Power Apps, SAP, notifications and multi-factory support (Phase 3) are out of scope for now.
 

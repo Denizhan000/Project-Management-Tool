@@ -288,7 +288,7 @@ Each stage ends with a review by you before the next starts (spec section 12).
 | 6 | Action Management: register ingestion, overdue logic, links to SHE/Purchasing records, no-duplicate rule | 4a, 4c | – |
 | 7 | WOR management: meetings, agenda, escalations history, three priorities, recognition, feedback, decisions | 4a | – |
 | 8 | Power BI report, six pages + data quality page | 5–7 | **First version built and tested with test data (2026-12-04)**. SHE and Purchasing pages are placeholders until 4c. |
-| 9 | Test and validation against spec section 10 step 9 and the 15 acceptance criteria; operating and maintenance guide | 8 | – |
+| 9 | Test and validation against spec section 10 step 9 and the 15 acceptance criteria; operating and maintenance guide | 8 | **Drafted**: docs/test-plan.md (38 automatic checks), docs/operating-guide.md. Real-data tests blocked on the workbooks |
 
 Testing approach **[Proposal]**: a small anonymised test copy of each source with known expected counts; documented test cases per acceptance criterion; reconciliation checks (row counts and totals in Power BI vs. the source workbook) shown on the Data Quality page.
 
