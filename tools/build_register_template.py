@@ -51,7 +51,7 @@ SETTINGS = [
     ("MeetingStartTime", dt.time(11, 0), "Start time of the WOR meeting. Agenda slots are calculated from it. Confirm (blueprint Q11)."),
     ("MeetingLengthMin", 60, "Total meeting length. Agenda durations must add up to this."),
     ("MeetingWeekday", None, "Day of the week the WOR is held (e.g. Monday). Confirm (blueprint Q11)."),
-    ("KPIReportingWeekOffset", 1, "Which KPI week a meeting reviews. 1 = the week before the meeting week (proposal), 0 = the meeting week itself. Confirm."),
+    ("KPIReportingWeekOffset", 1, "Which KPI week a meeting reviews. 1 = the week before the meeting week (confirmed 2026-12-04), 0 = the meeting week itself."),
 ]
 
 # --- Provisional Engineering KPI catalogue (blueprint section 4) ------------

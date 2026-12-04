@@ -197,7 +197,7 @@ All entities come from CLAUDE.md section 6.2 **[Confirmed]**. Fields marked **[P
 | ENG-X4 | Engineering Deliverable Quality | Quality | e.g. deliverables accepted first time ÷ deliverables submitted | % | Higher | Review/acceptance log | Definition agreed with engineering |
 | ENG-X5 | Outstanding Technical Issues | Execution | Count of open technical issues | count | Lower | Technical issue log | A log exists |
 
-Each KPI will carry the attributes required by spec 4.3: name, description, formula, unit, responsible department, owner, target, warning threshold, critical threshold, weekly actual, previous-week value, trend and status. Status logic **[Proposal]**: for "higher is better", Green ≥ Target, Amber ≥ Warning, Red below Critical; mirrored for "lower is better". Thresholds are effective-dated so changing a target does not rewrite past statuses.
+Each KPI will carry the attributes required by spec 4.3: name, description, formula, unit, responsible department, owner, target, warning threshold, critical threshold, weekly actual, previous-week value, trend and status. Status logic **[Confirmed 2026-12-04]**: Critical (red) when worse than the critical threshold, Warning (amber) when worse than the warning threshold, otherwise On track (green); "worse" follows the KPI direction. Each meeting shows the previous week's KPIs (see docs/kpi-model-and-report.md). Thresholds are effective-dated so changing a target does not rewrite past statuses.
 
 **Ready now without new data:** only ENG-X3 (from the shared action tracker). All others depend on what engineering already records.
 

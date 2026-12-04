@@ -23,7 +23,7 @@
 
 **Weekly values** (append-only). One row per KPI per week: KPICode, WeekStart (a Monday), ActualValue, Comment, EnteredBy, EnteredOn. A second row for the same KPI and week is flagged as a duplicate, so history cannot be overwritten silently.
 
-**Status rule [Proposal, please confirm].** Decided in one place only, `KPIActuals.pq`:
+**Status rule [Confirmed by you, 2026-12-04].** Decided in one place only, `KPIActuals.pq`:
 
 | Status | When |
 |---|---|
@@ -34,7 +34,7 @@
 
 "Worse" means lower for "Higher is better" KPIs and higher for "Lower is better" KPIs. The Target is shown next to each value, and a separate `TargetMet` column says whether it was reached. Previous-week value, change and trend (Improving / Worsening) are calculated the same way.
 
-**Which week a meeting shows [Proposal, please confirm].** `KPIReportingWeekOffset = 1` in Settings means a meeting shows the KPIs of the week before the meeting week (a Monday meeting reviews last week). Set it to 0 if the meeting reviews its own week.
+**Which week a meeting shows [Confirmed by you, 2026-12-04: offset 1].** `KPIReportingWeekOffset = 1` in Settings means a meeting shows the KPIs of the week before the meeting week (a Monday meeting reviews last week). Set it to 0 if the meeting reviews its own week.
 
 **ENG-X3 Overdue Engineering Actions** is calculated from the shared action tracker (actions with SourceModule = Engineering), so nobody types it. EVM KPIs (SPI, CPI, SV, CV, EAC) stay Proposed until a valid cost-loaded baseline exists (spec 4.3).
 
@@ -71,7 +71,7 @@ To change queries, measures or pages, edit the source files and run `python tool
 
 ## 6. Open points
 
-- Confirm the status rule and `KPIReportingWeekOffset` (above).
+- ~~Confirm the status rule and `KPIReportingWeekOffset`~~ Confirmed 2026-12-04.
 - Confirm which KPIs become Active, with owners, targets and thresholds (Q4, Q5).
 - Pages 3 and 4 wait for the SHE and Purchasing workbooks.
 - Per-project or per-department KPI breakdowns are added when the real KPI data shows they are needed.
