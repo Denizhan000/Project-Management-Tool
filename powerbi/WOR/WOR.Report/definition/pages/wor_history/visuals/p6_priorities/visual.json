@@ -3,10 +3,10 @@
   "name": "p6_priorities",
   "position": {
     "x": 10,
-    "y": 390,
+    "y": 490,
     "z": 11,
     "width": 620,
-    "height": 320,
+    "height": 220,
     "tabOrder": 11
   },
   "visual": {

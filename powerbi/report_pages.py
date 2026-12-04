@@ -179,7 +179,7 @@ def page_kpis():
     v.append(container(f"{p}_trend", 10, 450, 1260, 260, 31, {
         "visualType": "lineChart",
         "query": {"queryState": {
-            "Category": {"projections": [column("KPIActuals", "WeekStart", "Week")]},
+            "Category": {"projections": [column("Calendar", "WeekStart", "Week")]},
             "Y": {"projections": [measure("KPI Value To Date", "Value")]},
             "Series": {"projections": [column("KPIs", "KPICode", "KPI")]}}},
         "visualContainerObjects": title("Weekly trend (values up to the KPI week)")},
@@ -232,7 +232,7 @@ def page_actions():
 def page_history():
     p = "p6"
     v = [header(p, "WOR History", "One row per meeting; each figure is as of that meeting's date"),
-         table(p, "meetings", 10, 80, 1260, 300, 10, [
+         table(p, "meetings", 10, 80, 1260, 210, 10, [
              column("Meetings", "MeetingID", "Meeting"), column("Meetings", "MeetingDate", "Date"),
              column("Meetings", "Status"), measure("Open Actions", "Open actions"),
              measure("Overdue Actions", "Overdue"), measure("Actions Completed This Week", "Completed that week"),
@@ -240,11 +240,17 @@ def page_history():
              measure("KPIs Critical", "KPIs critical"), measure("KPIs Warning", "KPIs warning")],
              "Meeting history", filters=[in_filter("p6_meetingStatus", "Meetings", "Status",
                                                     ["Held", "Planned", "Cancelled"])]),
-         table(p, "priorities", 10, 390, 620, 320, 11, [
+         container(f"{p}_completion", 10, 300, 1260, 180, 13, {
+             "visualType": "clusteredColumnChart",
+             "query": {"queryState": {
+                 "Category": {"projections": [column("Calendar", "WeekStart", "Week")]},
+                 "Y": {"projections": [measure("Actions Created", "Created"), measure("Actions Completed", "Completed")]}}},
+             "visualContainerObjects": title("Actions created and completed per week")}),
+         table(p, "priorities", 10, 490, 620, 220, 11, [
              column("Priorities", "MeetingID", "Meeting"), column("Priorities", "Rank"),
              column("Priorities", "Description", "Priority"), column("Priorities", "Status")],
              "Weekly priorities and whether they were completed"),
-         table(p, "decisions", 640, 390, 630, 320, 12, [
+         table(p, "decisions", 640, 490, 630, 220, 12, [
              column("Decisions", "MeetingID", "Meeting"), column("Decisions", "SectionNo", "Section"),
              column("Decisions", "Description", "Decision"), column("Decisions", "DecisionOwnerID", "Owner")],
              "Decisions")]

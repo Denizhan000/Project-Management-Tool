@@ -1,0 +1,45 @@
+// Regression test for the TEST register (tools/build_test_register.py).
+// Run it in DAX query view after a refresh with WOR_Register_TEST.xlsx: every row must say PASS.
+// Expected values are derived by hand from the made-up test rows (see docs/test-plan.md).
+EVALUATE
+VAR t =
+    UNION (
+        ROW ( "Test", "WOR-2026-W49 Open Actions", "Expected", 4, "Actual", CALCULATE ( [Open Actions], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 Overdue Actions", "Expected", 1, "Actual", CALCULATE ( [Overdue Actions], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 Actions Due This Week", "Expected", 1, "Actual", CALCULATE ( [Actions Due This Week], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 Actions Overdue From Previous Weeks", "Expected", 1, "Actual", CALCULATE ( [Actions Overdue From Previous Weeks], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 Actions Completed This Week", "Expected", 0, "Actual", CALCULATE ( [Actions Completed This Week], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "All Actions With Changed Due Date", "Expected", 1, "Actual", CALCULATE ( [Actions With Changed Due Date] ) ),
+        ROW ( "Test", "WOR-2026-W49 Escalations Still Open", "Expected", 2, "Actual", CALCULATE ( [Escalations Still Open], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 Escalations Awaiting Decision", "Expected", 1, "Actual", CALCULATE ( [Escalations Awaiting Decision], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 Escalations New This Week", "Expected", 0, "Actual", CALCULATE ( [Escalations New This Week], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 Escalations De-escalated This Week", "Expected", 1, "Actual", CALCULATE ( [Escalations De-escalated This Week], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 Priorities Recorded", "Expected", 2, "Actual", CALCULATE ( [Priorities Recorded], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 Previous Meeting Priorities Open", "Expected", 2, "Actual", CALCULATE ( [Previous Meeting Priorities Open], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 Previous Meeting Priorities Completed", "Expected", 1, "Actual", CALCULATE ( [Previous Meeting Priorities Completed], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W48 Open Actions", "Expected", 3, "Actual", CALCULATE ( [Open Actions], Meetings[MeetingID] = "WOR-2026-W48" ) ),
+        ROW ( "Test", "WOR-2026-W48 Overdue Actions", "Expected", 1, "Actual", CALCULATE ( [Overdue Actions], Meetings[MeetingID] = "WOR-2026-W48" ) ),
+        ROW ( "Test", "WOR-2026-W48 Priorities Recorded", "Expected", 3, "Actual", CALCULATE ( [Priorities Recorded], Meetings[MeetingID] = "WOR-2026-W48" ) ),
+        ROW ( "Test", "WOR-2026-W49 KPIs Warning", "Expected", 1, "Actual", CALCULATE ( [KPIs Warning], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 KPIs Critical", "Expected", 0, "Actual", CALCULATE ( [KPIs Critical], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 KPIs On Track", "Expected", 0, "Actual", CALCULATE ( [KPIs On Track], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 KPIs Missing Data", "Expected", 1, "Actual", CALCULATE ( [KPIs Missing Data], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 Overdue Engineering Actions", "Expected", 1, "Actual", CALCULATE ( [Overdue Engineering Actions], Meetings[MeetingID] = "WOR-2026-W49" ) ),
+        ROW ( "Test", "WOR-2026-W49 ENG-S2 KPI Actual", "Expected", 84, "Actual", CALCULATE ( [KPI Actual], Meetings[MeetingID] = "WOR-2026-W49", KPIs[KPICode] = "ENG-S2" ) ),
+        ROW ( "Test", "WOR-2026-W49 ENG-S2 KPI Previous Week", "Expected", 82, "Actual", CALCULATE ( [KPI Previous Week], Meetings[MeetingID] = "WOR-2026-W49", KPIs[KPICode] = "ENG-S2" ) ),
+        ROW ( "Test", "WOR-2026-W49 ENG-S2 KPI Change", "Expected", 2, "Actual", CALCULATE ( [KPI Change], Meetings[MeetingID] = "WOR-2026-W49", KPIs[KPICode] = "ENG-S2" ) ),
+        ROW ( "Test", "WOR-2026-W49 ENG-S2 KPI Target", "Expected", 95, "Actual", CALCULATE ( [KPI Target], Meetings[MeetingID] = "WOR-2026-W49", KPIs[KPICode] = "ENG-S2" ) ),
+        ROW ( "Test", "WOR-2026-W49 ENG-S2 KPI Status = "Warning"", "Expected", 1, "Actual", IF ( CALCULATE ( [KPI Status], Meetings[MeetingID] = "WOR-2026-W49", KPIs[KPICode] = "ENG-S2" ) = "Warning", 1, 0 ) ),
+        ROW ( "Test", "WOR-2026-W49 ENG-S2 KPI Trend = "Improving"", "Expected", 1, "Actual", IF ( CALCULATE ( [KPI Trend], Meetings[MeetingID] = "WOR-2026-W49", KPIs[KPICode] = "ENG-S2" ) = "Improving", 1, 0 ) ),
+        ROW ( "Test", "WOR-2026-W49 ENG-S4 KPI Status = "No data"", "Expected", 1, "Actual", IF ( CALCULATE ( [KPI Status], Meetings[MeetingID] = "WOR-2026-W49", KPIs[KPICode] = "ENG-S4" ) = "No data", 1, 0 ) ),
+        ROW ( "Test", "WOR-2026-W49 ENG-S4 KPI Previous Week", "Expected", 6, "Actual", CALCULATE ( [KPI Previous Week], Meetings[MeetingID] = "WOR-2026-W49", KPIs[KPICode] = "ENG-S4" ) ),
+        ROW ( "Test", "WOR-2026-W48 KPIs Critical", "Expected", 1, "Actual", CALCULATE ( [KPIs Critical], Meetings[MeetingID] = "WOR-2026-W48" ) ),
+        ROW ( "Test", "WOR-2026-W48 KPIs On Track", "Expected", 1, "Actual", CALCULATE ( [KPIs On Track], Meetings[MeetingID] = "WOR-2026-W48" ) ),
+        ROW ( "Test", "WOR-2026-W48 ENG-S4 KPI Status = "Critical"", "Expected", 1, "Actual", IF ( CALCULATE ( [KPI Status], Meetings[MeetingID] = "WOR-2026-W48", KPIs[KPICode] = "ENG-S4" ) = "Critical", 1, 0 ) ),
+        ROW ( "Test", "WOR-2026-W48 ENG-S2 KPI Target", "Expected", 90, "Actual", CALCULATE ( [KPI Target], Meetings[MeetingID] = "WOR-2026-W48", KPIs[KPICode] = "ENG-S2" ) ),
+        ROW ( "Test", "All Validation Issues", "Expected", 4, "Actual", CALCULATE ( [Validation Issues] ) ),
+        ROW ( "Test", "All Actions Completed", "Expected", 1, "Actual", CALCULATE ( [Actions Completed] ) )
+    )
+RETURN
+    ADDCOLUMNS ( t, "Result", IF ( [Actual] = [Expected], "PASS", "FAIL" ) )
+ORDER BY [Result], [Test]

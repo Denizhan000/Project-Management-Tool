@@ -67,3 +67,17 @@ relationship 1b251ddf-c2e4-5681-9d25-4f20f86a4c9a
 	isActive: false
 	fromColumn: KPIs.DepartmentID
 	toColumn: Departments.DepartmentID
+
+relationship 579bdfde-db9f-5223-a900-868d362ca1e4
+	fromColumn: KPIActuals.WeekStart
+	toColumn: Calendar.Date
+
+relationship 76fc308a-5ad4-55ed-aa5f-ec5eb95954ad
+	isActive: false
+	fromColumn: Actions.CompletionDate
+	toColumn: Calendar.Date
+
+relationship 77e001b0-8f0e-5299-bc81-393152d70043
+	isActive: false
+	fromColumn: Actions.CreatedDate
+	toColumn: Calendar.Date

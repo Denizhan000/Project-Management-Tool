@@ -104,6 +104,13 @@ RETURN
         RETURN IF ( due < AsOf && ( ISBLANK ( done ) || done > AsOf ), 1, 0 )
     )
 
+// For trend charts with Calendar[WeekStart] on the axis (inactive relationships to Calendar)
+Actions Completed =
+CALCULATE ( COUNTROWS ( Actions ), USERELATIONSHIP ( Actions[CompletionDate], Calendar[Date] ), Actions[IsClosed] = TRUE () )
+
+Actions Created =
+CALCULATE ( COUNTROWS ( Actions ), USERELATIONSHIP ( Actions[CreatedDate], Calendar[Date] ) )
+
 // ---------- Escalations (append-only event log) ----------
 // State of each escalation = its latest event on or before the as-of date.
 Escalations Still Open =

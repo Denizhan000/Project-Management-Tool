@@ -67,6 +67,28 @@ FIXED = {
 }
 HIDDEN = {"SourceFile", "SourceTable", "ImportTimestamp"}
 
+# Calculated (DAX) tables: name -> (description, columns, DAX expression)
+CALENDAR_DAX = """VAR mn = MINX ( { MIN ( Meetings[MeetingDate] ), MIN ( Actions[CreatedDate] ), MIN ( KPIActuals[WeekStart] ), MIN ( Escalations[EventDate] ) }, [Value] )
+VAR mx = MAXX ( { MAX ( Meetings[MeetingDate] ), MAX ( Actions[CurrentDueDate] ), MAX ( KPIActuals[WeekStart] ), TODAY () }, [Value] )
+VAR y0 = YEAR ( COALESCE ( mn, TODAY () ) )
+VAR y1 = YEAR ( COALESCE ( mx, TODAY () ) )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( DATE ( y0, 1, 1 ), DATE ( y1, 12, 31 ) ),
+        "Year", YEAR ( [Date] ),
+        "MonthNo", MONTH ( [Date] ),
+        "Month", FORMAT ( [Date], "yyyy-mm" ),
+        "WeekStart", [Date] - WEEKDAY ( [Date], 2 ) + 1,
+        "ISOWeek", WEEKNUM ( [Date], 21 ),
+        "WeekLabel", FORMAT ( YEAR ( [Date] - WEEKDAY ( [Date], 2 ) + 4 ), "0" ) & "-W" & FORMAT ( WEEKNUM ( [Date], 21 ), "00" )
+    )"""
+CALCULATED = {
+    "Calendar": ("Date dimension (spec 6.2): whole years covering meetings, actions, KPI weeks and today. Weeks start on Monday.",
+                 [("Date", "date"), ("Year", "int"), ("MonthNo", "int"), ("Month", "text"), ("WeekStart", "date"),
+                  ("ISOWeek", "int"), ("WeekLabel", "text")],
+                 CALENDAR_DAX),
+}
+
 # (from table.column, to table.column, active)
 RELATIONSHIPS = [
     ("Priorities.MeetingID", "Meetings.MeetingID", True),
@@ -85,6 +107,9 @@ RELATIONSHIPS = [
     ("KPIThresholds.KPICode", "KPIs.KPICode", True),
     ("KPIs.OwnerID", "Employees.EmployeeID", False),
     ("KPIs.DepartmentID", "Departments.DepartmentID", False),
+    ("KPIActuals.WeekStart", "Calendar.Date", True),
+    ("Actions.CompletionDate", "Calendar.Date", False),   # used with USERELATIONSHIP for completion trends
+    ("Actions.CreatedDate", "Calendar.Date", False),
 ]
 
 TMDL_TYPE = {"text": "string", "int": "int64", "number": "double", "date": "dateTime",
@@ -152,6 +177,18 @@ def table_tmdl(name: str, code: str) -> str:
     return "\n".join(parts)
 
 
+def calculated_tmdl(name: str) -> str:
+    desc, cols, dax = CALCULATED[name]
+    parts = [f"/// {desc}", f"table {name}\n\tlineageTag: {tag(name)}\n\tdataCategory: Time\n"]
+    for col, kind in cols:
+        c = column_tmdl(name, col, kind).replace(f"\t\tsourceColumn: {col}", f"\t\tisNameInferred\n\t\tsourceColumn: [{col}]")
+        if col == "Date":
+            c = c.replace("\t\tdataType: dateTime", "\t\tdataType: dateTime\n\t\tisKey")
+        parts.append(c)
+    parts.append(f"\tpartition {name} = calculated\n\t\tmode: import\n\t\tsource =\n{indent(dax, 4)}\n")
+    return "\n".join(parts)
+
+
 def parse_measures(text: str) -> list[tuple[str, str]]:
     measures, name, body = [], None, []
     for line in text.splitlines():
@@ -215,7 +252,7 @@ def build_model(out: Path, name: str, register: str):
              "\t\tlegacyRedirects", "\t\treturnErrorValuesAsNull", "",
              "annotation __PBI_TimeIntelligenceEnabled = 0", "",
              "annotation PBI_QueryOrder = " + json.dumps(order, separators=(",", ":")), ""]
-    model += [f"ref table {t}" for t in LOADED + ["_Measures"]]
+    model += [f"ref table {t}" for t in LOADED + list(CALCULATED) + ["_Measures"]]
     model += ["", "ref cultureInfo en-US", ""]
     write(d / "model.tmdl", "\n".join(model))
 
@@ -231,6 +268,16 @@ def build_model(out: Path, name: str, register: str):
 
     for t in LOADED:
         write(d / "tables" / f"{t}.tmdl", table_tmdl(t, queries[t]))
+    for t in CALCULATED:
+        write(d / "tables" / f"{t}.tmdl", calculated_tmdl(t))
+    tests = ROOT / "powerbi" / "tests"
+    if tests.exists():
+        names = []
+        for f in sorted(tests.glob("*.dax")):
+            write(sm / "DAXQueries" / f.name, f.read_text(encoding="utf-8"))
+            names.append(f.stem)
+        write(sm / "DAXQueries" / ".pbi" / "daxQueries.json",
+              json.dumps({"version": "1.0.0", "tabOrder": names, "defaultTab": names[0]}, indent=2))
     write(d / "tables" / "_Measures.tmdl",
           measures_tmdl(parse_measures((ROOT / "powerbi" / "measures.dax").read_text(encoding="utf-8"))))
 
@@ -286,7 +333,7 @@ def main():
     ap.add_argument("--name", default="WOR")
     a = ap.parse_args()
     out = Path(a.out)
-    for sub in (f"{a.name}.SemanticModel/definition", f"{a.name}.Report/definition"):
+    for sub in (f"{a.name}.SemanticModel/definition", f"{a.name}.SemanticModel/DAXQueries", f"{a.name}.Report/definition"):
         if (out / sub).exists():
             shutil.rmtree(out / sub)
     build_model(out, a.name, a.register)

@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "KPIActuals"
+                      "Entity": "Calendar"
                     }
                   },
                   "Property": "WeekStart"
                 }
               },
-              "queryRef": "KPIActuals.WeekStart",
+              "queryRef": "Calendar.WeekStart",
               "nativeQueryRef": "WeekStart",
               "displayName": "Week"
             }
