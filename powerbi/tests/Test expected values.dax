@@ -50,13 +50,22 @@ VAR t =
         ROW ( "Test", "WOR-2026-W49 EVM SPI TEST-PRJ-1", "Expected", 0.9, "Actual", CALCULATE ( [EVM SPI], Meetings[MeetingID] = "WOR-2026-W49", EVM[ProjectCode] = "TEST-PRJ-1" ) ),
         ROW ( "Test", "WOR-2026-W48 EVM CPI TEST-PRJ-2 blank (AC missing)", "Expected", 1, "Actual", IF ( ISBLANK ( CALCULATE ( [EVM CPI], Meetings[MeetingID] = "WOR-2026-W48", EVM[ProjectCode] = "TEST-PRJ-2" ) ), 1, 0 ) ),
         ROW ( "Test", "Import log tblKPIActuals counts typed rows only", "Expected", 7, "Actual", CALCULATE ( SUM ( DataImportLog[RecordsProcessed] ), DataImportLog[SourceTable] = "tblKPIActuals" ) ),
-        ROW ( "Test", "All Validation Issues", "Expected", 10, "Actual", CALCULATE ( [Validation Issues] ) ),
+        ROW ( "Test", "All Validation Issues", "Expected", 13, "Actual", CALCULATE ( [Validation Issues] ) ),
         ROW ( "Test", "Duplicate key rows flagged (2 decision, 2 KPI value)", "Expected", 4, "Actual", COUNTROWS ( FILTER ( ValidationIssues, CONTAINSSTRING ( ValidationIssues[Issues], "Duplicate" ) ) ) + 0 ),
         ROW ( "Test", "Duplicate decision rows kept, not dropped", "Expected", 2, "Actual", COUNTROWS ( FILTER ( Decisions, Decisions[DecisionID] = "DEC-001" ) ) + 0 ),
         ROW ( "Test", "Invalid date flagged", "Expected", 1, "Actual", COUNTROWS ( FILTER ( ValidationIssues, CONTAINSSTRING ( ValidationIssues[Issues], "is not a valid date" ) ) ) + 0 ),
         ROW ( "Test", "Invalid date row kept", "Expected", 1, "Actual", COUNTROWS ( FILTER ( Recognition, Recognition[RecognitionID] = "REC-002" && ISBLANK ( Recognition[RecognitionDate] ) ) ) + 0 ),
         ROW ( "Test", "Duplicate KPI week: no value used", "Expected", 1, "Actual", IF ( ISBLANK ( CALCULATE ( MAX ( KPIActuals[ActualValue] ), KPIActuals[KPICode] = "ENG-S2", KPIActuals[WeekStart] = DATE ( 2026, 11, 9 ), KPIActuals[IsValid] = TRUE () ) ), 1, 0 ) ),
-        ROW ( "Test", "All Actions Completed", "Expected", 1, "Actual", CALCULATE ( [Actions Completed] ) )
+        ROW ( "Test", "All Actions Completed", "Expected", 1, "Actual", CALCULATE ( [Actions Completed] ) ),
+        ROW ( "Test", "WOR-2026-W49 Open actions of the Engineering department (any section)", "Expected", 3, "Actual", CALCULATE ( [Open Actions], Meetings[MeetingID] = "WOR-2026-W49", Actions[IsEngineering] = TRUE () ) ),
+        ROW ( "Test", "Changes after a meeting was frozen (1 KPI value, 1 action)", "Expected", 2, "Actual", COUNTROWS ( FILTER ( ValidationIssues, CONTAINSSTRING ( ValidationIssues[Issues], "was frozen" ) ) ) + 0 ),
+        ROW ( "Test", "Threshold order flagged", "Expected", 1, "Actual", COUNTROWS ( FILTER ( ValidationIssues, CONTAINSSTRING ( ValidationIssues[Issues], "the order must be" ) ) ) + 0 ),
+        ROW ( "Test", "ENG-S4 (lower is better) exactly at critical threshold = Warning", "Expected", 1, "Actual", IF ( CALCULATE ( MAX ( KPIActuals[PerformanceStatus] ), KPIActuals[KPICode] = "ENG-S4", KPIActuals[WeekStart] = DATE ( 2026, 11, 9 ) ) = "Warning", 1, 0 ) ),
+        ROW ( "Test", "A-0002 due date pushed by 2 days", "Expected", 2, "Actual", CALCULATE ( MAX ( Actions[DueDateExtensionDays] ), Actions[ActionID] = "A-0002" ) ),
+        ROW ( "Test", "Register file found (freshness)", "Expected", 1, "Actual", IF ( ISBLANK ( [Register Last Saved] ), 0, 1 ) ),
+        ROW ( "Test", "SHE and Purchasing listed as not connected", "Expected", 2, "Actual", CALCULATE ( COUNTROWS ( SourceFiles ), SourceFiles[Status] = "Not connected yet" ) + 0 ),
+        ROW ( "Test", "Priority owner shown by name", "Expected", 1, "Actual", IF ( CALCULATE ( MAX ( Priorities[OwnerName] ), Priorities[PriorityID] = "P-48-1" ) = "Test Person A", 1, 0 ) ),
+        ROW ( "Test", "W49 frozen label", "Expected", 1, "Actual", IF ( CONTAINSSTRING ( CALCULATE ( [Meeting Frozen Label], Meetings[MeetingID] = "WOR-2026-W49" ), "Frozen on" ), 1, 0 ) )
     )
 RETURN
     ADDCOLUMNS ( t, "Result", IF ( [Actual] = [Expected], "PASS", "FAIL" ) )

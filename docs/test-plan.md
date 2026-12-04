@@ -1,6 +1,6 @@
 # Stage 9 – Acceptance test plan (Phase 1)
 
-**Status:** Draft. Automatic checks last run 2026-12-04 in Power BI Desktop: 53 of 53 PASS (after adding the EVM checks); earlier, 43 of 43 also passed after a second refresh. Tests marked *Automated* run in Power BI Desktop with the made-up test register. Real-data tests wait for your files.
+**Status:** Draft. Automatic checks last run 2026-12-04 in Power BI Desktop: 62 of 62 PASS (after the changes from the external review: meeting freeze, source freshness, Engineering department rule, new data checks); earlier, 43 of 43 also passed after a second refresh. Tests marked *Automated* run in Power BI Desktop with the made-up test register. Real-data tests wait for your files.
 **Test data:** `WOR_Register_TEST.xlsx`, built by `tools/build_test_register.py`. Every row in it is made up, and every expected value below was worked out by hand from those rows.
 
 ## 1. How to run the automatic checks
@@ -29,8 +29,8 @@ Status: **Met (test data)** = passes with the test register, still to be repeate
 | 10 | Decisions, recognition and feedback preserved | Each row carries a MeetingID; the History page lists all decisions and priorities by meeting | **Met (test data)** |
 | 11 | Report supports the eight-section agenda | Page per section group (overview 6–8, KPIs 2, SHE 1, Purchasing 3, actions and escalations 4–5); the agenda with time slots is on the Data Quality page | **Met** for 2 and 4–8. Sections 1 and 3 **Blocked** on the workbooks |
 | 12 | Historical meetings can be reviewed | Pick W48 in the meeting slicer: every page shows figures as of that date. Automated W48 checks above | **Met (test data)** |
-| 13 | Import errors and validation issues visible | Automated: 10 validation issues, exactly the ones planted in the test data (unknown owner and closed action without completion date on one action row, 2 priorities, unknown KPI code, missing KPI value, duplicate decision ×2, duplicate KPI week ×2, invalid date, EVM week without AC). Flagged rows stay in the model. The import log shows processed and flagged rows per table | **Met (test data)** |
-| 14 | Refresh does not create duplicates | Refreshed twice on 2026-12-04; all checks unchanged (53 at the latest run). A duplicate ID typed in the register is flagged (automated: DEC-001 twice), never merged or dropped | **Met (test data)** for the register. SHE and Purchasing **Blocked** |
+| 13 | Import errors and validation issues visible | Automated: 13 validation issues, exactly the ones planted in the test data (unknown owner and closed action without completion date on one action row, 2 priorities, unknown KPI code, missing KPI value, duplicate decision ×2, duplicate KPI week ×2, invalid date, EVM week without AC, thresholds in the wrong order, and two rows typed after meeting W49 was frozen). Page 1 shows when the data was refreshed and the register saved; page 7 lists the source files. Flagged rows stay in the model. The import log shows processed and flagged rows per table | **Met (test data)** |
+| 14 | Refresh does not create duplicates | Refreshed twice on 2026-12-04; all checks unchanged (62 at the latest run). A duplicate ID typed in the register is flagged (automated: DEC-001 twice), never merged or dropped | **Met (test data)** for the register. SHE and Purchasing **Blocked** |
 | 15 | Maintainable and documented | `docs/operating-guide.md`, stage documents, everything generated from the repository | **Open**: guide drafted, to be reviewed by you |
 
 ## 3. Manual checks after each change to the report

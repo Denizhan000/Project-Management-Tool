@@ -84,7 +84,8 @@ def header(page: str, heading: str, sub: str) -> dict:
 
 
 # Measures that return text get a smaller font so they fit
-TEXT_MEASURES = {"Meeting Label", "KPI Week Label", "Data Quality Status", "Priorities Check"}
+TEXT_MEASURES = {"Meeting Label", "KPI Week Label", "Data Quality Status", "Priorities Check",
+                 "Data Freshness Label", "Meeting Frozen Label"}
 
 
 def card(page: str, name: str, x, y, w, h, z, m: str, label: str) -> dict:
@@ -144,16 +145,18 @@ def page_overview():
                        ("Data Quality Status", "Data quality")])
     v.append(table(p, "priorities", 10, 175, 820, 190, 30, [
         column("Priorities", "Rank"), column("Priorities", "Description", "This week's priorities"),
-        column("Priorities", "OwnerID", "Owner"), column("Priorities", "ExpectedCompletionDate", "Expected"),
+        column("Priorities", "OwnerName", "Owner"), column("Priorities", "ExpectedCompletionDate", "Expected"),
         column("Priorities", "Status")], "Three weekly priorities (section 6)"))
     v.append(card(p, "priocheck", 840, 175, 430, 85, 31, "Priorities Check", "Priority check"))
     v.append(card(p, "prevopen", 840, 270, 210, 95, 32, "Previous Meeting Priorities Open", "Last week's priorities: open"))
     v.append(card(p, "prevdone", 1060, 270, 210, 95, 33, "Previous Meeting Priorities Completed", "Last week's priorities: done"))
-    v.append(text(p, "she", 10, 375, 405, 60, 34, [("SHE summary (section 1)", 12, True),
+    v.append(card(p, "fresh", 10, 375, 540, 85, 39, "Data Freshness Label", "Data freshness"))
+    v.append(card(p, "frozen", 560, 375, 270, 85, 40, "Meeting Frozen Label", "Meeting record"))
+    v.append(text(p, "she", 10, 470, 405, 50, 34, [("SHE summary (section 1)", 12, True),
                                                     ("Waiting for the SHE workbook. No SHE data is shown until it is mapped.", 10, False)]))
-    v.append(text(p, "pur", 425, 375, 405, 60, 35, [("Purchasing summary (section 3)", 12, True),
+    v.append(text(p, "pur", 425, 470, 405, 50, 35, [("Purchasing summary (section 3)", 12, True),
                                                      ("Waiting for the Purchasing workbook. No purchasing data is shown until it is mapped.", 10, False)]))
-    v.append(table(p, "feedback", 10, 445, 820, 265, 37, [
+    v.append(table(p, "feedback", 10, 530, 820, 180, 37, [
         column("Feedback", "FeedbackType", "Type"), column("Feedback", "Description"),
         column("Feedback", "OwnerID", "Owner"), column("Feedback", "FollowUpActionID", "Follow-up action")],
         "Feedback and meeting effectiveness (section 8)"))
@@ -161,7 +164,8 @@ def page_overview():
         column("Recognition", "PersonOrTeam", "Person or team"), column("Recognition", "Description")],
         "Recognition (section 7)"))
     v.append(table(p, "decisions", 840, 545, 430, 165, 38, [
-        column("Decisions", "SectionNo", "Section"), column("Decisions", "Description", "Decision")],
+        column("Decisions", "SectionNo", "Section"), column("Decisions", "Description", "Decision"),
+        column("Decisions", "DecisionOwnerName", "Owner")],
         "Decisions this meeting"))
     return {"name": "wor_overview", "displayName": "1 WOR Overview", "visuals": v}
 
@@ -214,19 +218,27 @@ def page_actions():
     p = "p5"
     v = [header(p, "Actions and Escalations (sections 4 and 5)", "As of the selected meeting date"),
          meeting_slicer(p)]
-    v += cards(p, 80, [("Open Actions", "Open"), ("Overdue Actions", "Overdue"),
-                       ("Actions Due This Week", "Due this week"),
-                       ("Actions Overdue From Previous Weeks", "Overdue from previous weeks"),
-                       ("Actions Completed This Week", "Completed this week"),
-                       ("Actions With Changed Due Date", "Due date changed")])
-    v += cards(p, 172, [("Escalations Still Open", "Still escalated"),
-                        ("Escalations Awaiting Decision", "Awaiting decision"),
-                        ("Escalations New This Week", "New this week"),
-                        ("Escalations De-escalated This Week", "De-escalated this week")], prefix="esc", z0=20)
+    # Four headline figures; the weekly detail sits in one compact multi-row card (review 2026-12-04)
+    v += cards(p, 80, [("Open Actions", "Open actions"), ("Overdue Actions", "Overdue actions"),
+                       ("Escalations Still Open", "Still escalated"),
+                       ("Escalations Awaiting Decision", "Awaiting management decision")])
+    v.append(container(f"{p}_week", 10, 172, 1260, 85, 20, {
+        "visualType": "multiRowCard",
+        "query": {"queryState": {"Values": {"projections": [
+            measure("Actions Due This Week", "Due this week"),
+            measure("Actions Overdue From Previous Weeks", "Overdue from previous weeks"),
+            measure("Actions Completed This Week", "Completed this week"),
+            measure("Actions With Changed Due Date", "Due date changed (all)"),
+            measure("Escalations New This Week", "Newly escalated"),
+            measure("Escalations De-escalated This Week", "De-escalated")]}}},
+        "objects": {"dataLabels": [{"properties": {"fontSize": lit(13)}}],
+                    "categoryLabels": [{"properties": {"fontSize": lit(9)}}]},
+        "visualContainerObjects": {"title": [{"properties": {"show": lit(False)}}]}}))
     v.append(table(p, "actions", 10, 265, 760, 227, 30, [
         column("Actions", "ActionID", "ID"), column("Actions", "Title"), column("Actions", "SourceModule", "Source"),
         column("Employees", "DisplayName", "Owner"), column("Actions", "CurrentDueDate", "Due"),
-        column("Actions", "Status"), measure("Action Is Overdue", "Overdue")],
+        column("Actions", "Status"), column("Actions", "DueDateExtensionDays", "Days pushed"),
+        measure("Action Is Overdue", "Overdue")],
         "Open actions (shared tracker)",
         filters=[{"name": "openOnly", "field": {"Column": {"Expression": {"SourceRef": {"Entity": "Actions"}},
                                                              "Property": "IsClosed"}},
@@ -254,7 +266,8 @@ def page_history():
     v = [header(p, "WOR History", "One row per meeting; each figure is as of that meeting's date"),
          table(p, "meetings", 10, 80, 1260, 200, 10, [
              column("Meetings", "MeetingID", "Meeting"), column("Meetings", "MeetingDate", "Date"),
-             column("Meetings", "Status"), measure("Open Actions", "Open actions"),
+             column("Meetings", "Status"), column("Meetings", "FrozenOn", "Frozen on"),
+             measure("Open Actions", "Open actions"),
              measure("Overdue Actions", "Overdue"), measure("Actions Completed This Week", "Completed that week"),
              measure("Escalations Still Open", "Escalated"), measure("Priorities Recorded", "Priorities"),
              measure("KPIs Critical", "KPIs critical"), measure("KPIs Warning", "KPIs warning")],
@@ -272,7 +285,7 @@ def page_history():
              "Weekly priorities and whether they were completed"),
          table(p, "decisions", 640, 500, 630, 210, 12, [
              column("Decisions", "MeetingID", "Meeting"), column("Decisions", "SectionNo", "Section"),
-             column("Decisions", "Description", "Decision"), column("Decisions", "DecisionOwnerID", "Owner")],
+             column("Decisions", "Description", "Decision"), column("Decisions", "DecisionOwnerName", "Owner")],
              "Decisions")]
     return {"name": "wor_history", "displayName": "6 WOR History", "visuals": v}
 
@@ -280,8 +293,11 @@ def page_history():
 def page_quality():
     p = "p7"
     v = [header(p, "Data Quality and Agenda", "Rows with problems are never dropped; they are listed here"),
-         card(p, "issues", 10, 80, 300, 90, 10, "Data Quality Status", "Data quality"),
-         table(p, "issues_t", 10, 180, 760, 530, 11, [
+         card(p, "issues", 10, 80, 250, 150, 10, "Data Quality Status", "Data quality"),
+         table(p, "sources", 270, 80, 500, 150, 14, [
+             column("SourceFiles", "Source"), column("SourceFiles", "LastModified", "Last saved"),
+             column("SourceFiles", "Status")], "Source files"),
+         table(p, "issues_t", 10, 240, 760, 470, 11, [
              column("ValidationIssues", "Severity"), column("ValidationIssues", "SourceTable", "Table"),
              column("ValidationIssues", "SourceRow", "Excel row"), column("ValidationIssues", "Issues", "Problem")],
              "Validation issues"),

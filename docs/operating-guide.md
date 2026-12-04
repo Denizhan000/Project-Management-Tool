@@ -18,7 +18,7 @@ The report only reads the Excel files. It never changes them. Everything shown c
 
 **Before the meeting (by the day before)**
 
-1. Action owners update their actions in the register: Status, CurrentDueDate, LatestComment, and CompletionDate when finished. A changed due date or status also gets one new row in **ActionUpdates**.
+1. Action owners update their actions in the register: Status, CurrentDueDate, LatestComment, and CompletionDate when finished. A changed due date or status also gets one new row in **ActionUpdates**. Fill **RecordedOn** with the day you type the row (Ctrl+; enters today); the other dates say when things really happened. A cancelled action needs its reason in LatestComment.
 2. KPI owners add one row per KPI for last week in **KPIActuals**. Never change a past week's row; if a value was wrong, tell the coordinator, who corrects it and notes it in Comment.
 3. The coordinator adds the meeting to **Meetings** with Status `Planned`.
 4. Open the report and click **Refresh**.
@@ -42,7 +42,8 @@ Record in the register as you go: new actions, escalation events (a new row for 
 
 1. Set the meeting's Status to `Held`.
 2. Refresh. Page 1 must say "3 priorities recorded" and page 7 must have no issues.
-3. *[Needs input, blueprint Q10]* Save the weekly copy of the SHE and Purchasing files, once the snapshot method is chosen.
+3. Freeze the meeting: type today's date in the meeting's **FrozenOn**. From then on, anything typed later that would change that meeting's figures (a KPI value for its KPI week, an action or action update dated on or before the meeting) appears as a warning on page 7, so a changed history is never silent. Page 1 shows "Frozen on …" for the selected meeting.
+4. *[Needs input, blueprint Q10]* Save the weekly copy of the SHE and Purchasing files, once the snapshot method is chosen.
 
 ## 3. Rules that keep the history correct
 
@@ -60,6 +61,9 @@ Record in the register as you go: new actions, escalation events (a new row for 
 | "Needs exactly 3 priorities" | The held meeting has fewer or more than three priorities | Fix the Priorities rows for that meeting |
 | A KPI shows "No data" | No value for that KPI in the KPI week | Add the row in KPIActuals |
 | A KPI shows "No threshold" | No threshold row in force for that week | Add a KPIThresholds row |
+| "… after meeting … was frozen" warning | A row was typed after the meeting was frozen but is dated on or before it | Check it is right. If it is, leave it: the warning records that the meeting's figures changed |
+| Page 1 freshness line says "file not found" or "not changed for over 7 days" | The register path is wrong, or nobody updated the register | Check RegisterPath, or ask for the weekly update |
+| ENG-X3 shows "No data" | Settings has no EngineeringDepartmentID | Enter the Engineering DepartmentID in Settings |
 | Owner or department flagged as unknown | The ID is not in Employees or Departments | Add it there, or correct the ID |
 
 ## 5. Maintenance (report maintainer)

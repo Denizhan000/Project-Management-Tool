@@ -6,7 +6,7 @@ let
          Priorities, Decisions, Recognition, Feedback, KPIs, KPIThresholds, EVM, KPIActuals},
         fnIssues
     ),
-    Combined = Table.Combine(RowIssues & {chk_Agenda, chk_Priorities, chk_KPIs}),
+    Combined = Table.Combine(RowIssues & {chk_Agenda, chk_Priorities, chk_KPIs, chk_EVM, chk_Frozen}),
     Typed = Table.TransformColumnTypes(Combined, {
         {"SourceFile", type text}, {"SourceTable", type text}, {"SourceRow", Int64.Type},
         {"Issues", type text}, {"Severity", type text}})

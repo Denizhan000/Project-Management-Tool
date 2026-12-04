@@ -39,19 +39,22 @@ def tag(*parts: str) -> str:
 # ---------------------------------------------------------------------------
 LOADED = ["Lists", "Departments", "Employees", "Meetings", "Agenda", "Actions", "ActionUpdates",
           "Escalations", "Priorities", "Decisions", "Recognition", "Feedback",
-          "KPIs", "KPIThresholds", "EVM", "KPIActuals", "Calendar", "ValidationIssues", "DataImportLog"]
+          "KPIs", "KPIThresholds", "EVM", "KPIActuals", "Calendar", "ValidationIssues", "DataImportLog", "SourceFiles"]
 HELPERS = ["fnGetWorkbook", "fnReadTable", "fnValidate", "fnAddIssue", "fnListValues", "fnClosedValues",
-           "fnSetting", "fnIssues", "fnImportLog", "Settings", "chk_Agenda", "chk_Priorities", "chk_KPIs"]
+           "fnSetting", "fnIssues", "fnImportLog", "fnFileModified", "Settings", "chk_Agenda", "chk_Priorities",
+           "chk_KPIs", "chk_EVM", "chk_Frozen"]
 
 STAGING = [("SourceRow", "int"), ("SourceFile", "text"), ("SourceTable", "text"),
            ("ImportTimestamp", "datetime"), ("Issues", "text"), ("IsValid", "bool")]
 EXTRA = {
     "Meetings": [("WeekStart", "date"), ("KPIWeekStart", "date"), ("PreviousMeetingID", "text")],
     "Agenda": [("StartOffsetMin", "number"), ("StartTime", "time"), ("EndTime", "time"), ("Slot", "text")],
-    "Actions": [("IsClosed", "bool"), ("DueDateChanged", "bool")],
+    "Actions": [("IsClosed", "bool"), ("DueDateChanged", "bool"), ("DueDateExtensionDays", "int"),
+                ("ResponsibleDepartmentID", "text"), ("IsEngineering", "bool")],
     "Escalations": [("IsClosed", "bool")],
     "EVM": [("SPI", "number"), ("CPI", "number"), ("SV", "number"), ("CV", "number"), ("EAC", "number")],
-    "Priorities": [("IsClosed", "bool")],
+    "Priorities": [("IsClosed", "bool"), ("OwnerName", "text")],
+    "Decisions": [("DecisionOwnerName", "text")],
     "KPIs": [("IsEnteredWeekly", "bool")],
     "KPIThresholds": [("Direction", "text")],
     "KPIActuals": [("Direction", "text"), ("Target", "number"), ("WarningThreshold", "number"),
@@ -67,6 +70,8 @@ FIXED = {
     "DataImportLog": [("ImportID", "text"), ("SourceFile", "text"), ("SourceTable", "text"),
                       ("ImportTimestamp", "datetime"), ("RecordsProcessed", "int"), ("RecordsAccepted", "int"),
                       ("RecordsRejected", "int"), ("ErrorSummary", "text"), ("ImportStatus", "text")],
+    "SourceFiles": [("Source", "text"), ("Path", "text"), ("LastModified", "datetime"), ("RefreshedAt", "datetime"),
+                    ("Status", "text")],
 }
 HIDDEN = {"SourceFile", "SourceTable", "ImportTimestamp"}
 DATE_TABLES = {"Calendar"}  # marked as date table; built in powerquery/model/Calendar.pq

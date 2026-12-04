@@ -35,21 +35,22 @@ ROWS = {
         ["E03", "Test Person C", "TEST-PUR", "Yes"],
     ],
     "tblMeetings": [
-        ["WOR-2026-W48", D(2026, 11, 23), "E01", "Held", None],
-        ["WOR-2026-W49", D(2026, 11, 30), "E01", "Held", None],
-        ["WOR-2026-W50", D(2026, 12, 7), "E01", "Planned", None],
+        ["WOR-2026-W48", D(2026, 11, 23), "E01", "Held", None, D(2026, 11, 24)],
+        ["WOR-2026-W49", D(2026, 11, 30), "E01", "Held", None, D(2026, 12, 1)],
+        ["WOR-2026-W50", D(2026, 12, 7), "E01", "Planned", None, None],
     ],
     "tblActions": [
-        # ActionID, Title, Description, SourceModule, SourceRecordID, DepartmentID, OwnerID, Created, OrigDue, CurDue, Completion, Status, Priority, Comment, MeetingID
-        ["A-0001", "Test action overdue", None, "Engineering", "ENG-TEST-1", "TEST-ENG", "E01", D(2026, 11, 2), D(2026, 11, 20), D(2026, 11, 20), None, "Open", "High", None, "WOR-2026-W48"],
-        ["A-0002", "Test action due this week", None, "SHE", "SHE-TEST-1", "TEST-SHE", "E02", D(2026, 11, 23), D(2026, 12, 1), D(2026, 12, 3), None, "In Progress", "Medium", "Due date moved", "WOR-2026-W48"],
-        ["A-0003", "Test action completed", None, "Purchasing", "PO-TEST-1", "TEST-PUR", "E03", D(2026, 11, 10), D(2026, 11, 25), D(2026, 11, 25), D(2026, 11, 24), "Completed", "Low", None, "WOR-2026-W48"],
-        ["A-0004", "Test action future", None, "WOR", None, "TEST-ENG", "E01", D(2026, 11, 30), D(2026, 12, 20), D(2026, 12, 20), None, "Open", "Medium", None, "WOR-2026-W49"],
-        # broken on purpose: closed without completion date, unknown owner
-        ["A-0005", "TEST broken row", None, "WOR", None, "TEST-ENG", "E99", D(2026, 11, 30), D(2026, 12, 10), D(2026, 12, 10), None, "Completed", "Low", None, "WOR-2026-W49"],
+        # ActionID, Title, Description, SourceModule, SourceRecordID, DepartmentID, OwnerID, Created, OrigDue, CurDue, Completion, Status, Priority, Comment, MeetingID, RecordedOn
+        ["A-0001", "Test action overdue", None, "Engineering", "ENG-TEST-1", "TEST-ENG", "E01", D(2026, 11, 2), D(2026, 11, 20), D(2026, 11, 20), None, "Open", "High", None, "WOR-2026-W48", D(2026, 11, 2)],
+        ["A-0002", "Test action due this week", None, "SHE", "SHE-TEST-1", "TEST-SHE", "E02", D(2026, 11, 23), D(2026, 12, 1), D(2026, 12, 3), None, "In Progress", "Medium", "Due date moved", "WOR-2026-W48", D(2026, 11, 23)],
+        ["A-0003", "Test action completed", None, "Purchasing", "PO-TEST-1", "TEST-PUR", "E03", D(2026, 11, 10), D(2026, 11, 25), D(2026, 11, 25), D(2026, 11, 24), "Completed", "Low", None, "WOR-2026-W48", D(2026, 11, 24)],
+        ["A-0004", "Test action future", None, "WOR", None, "TEST-ENG", "E01", D(2026, 11, 30), D(2026, 12, 20), D(2026, 12, 20), None, "Open", "Medium", None, "WOR-2026-W49", D(2026, 11, 30)],
+        # broken on purpose: closed without completion date, unknown owner; also recorded on 2 Dec although
+        # dated 30 Nov, after meeting W49 was frozen on 1 Dec (chk_Frozen warning)
+        ["A-0005", "TEST broken row", None, "WOR", None, "TEST-ENG", "E99", D(2026, 11, 30), D(2026, 12, 10), D(2026, 12, 10), None, "Completed", "Low", None, "WOR-2026-W49", D(2026, 12, 2)],
     ],
     "tblActionUpdates": [
-        [D(2026, 11, 30), "A-0002", "CurrentDueDate", "2026-12-01", "2026-12-03", "WOR-2026-W49", "Test change"],
+        [D(2026, 11, 30), "A-0002", "CurrentDueDate", "2026-12-01", "2026-12-03", "WOR-2026-W49", "Test change", D(2026, 11, 30)],
     ],
     "tblEscalations": [
         # ID, EventDate, RelatedAction, Module, SourceRecord, Dept, Prev, Cur, Reason, EscDate, DecisionOwner, RequiredDecision, Status, DeEscDate, MeetingID
@@ -89,6 +90,8 @@ ROWS = {
         ["ENG-S4", D(2026, 11, 1), 0, 3, 5, "E01", "Test threshold"],
         ["ENG-C1", D(2026, 11, 1), 1.0, 0.95, 0.9, "E01", "Test threshold"],
         ["ENG-C2", D(2026, 11, 1), 1.0, 0.95, 0.9, "E01", "Test threshold"],
+        # broken on purpose: warning and critical in the wrong order for a "Higher is better" KPI
+        ["ENG-C2", D(2026, 12, 7), 1.0, 0.8, 0.9, "E01", "TEST wrong threshold order"],
     ],
     "tblKPIActuals": [
         ["ENG-S2", D(2026, 11, 9), 88, None, "E01", D(2026, 11, 13)],
@@ -96,8 +99,10 @@ ROWS = {
         # history is never overwritten silently (week 9 Nov is not a held meeting's KPI week)
         ["ENG-S2", D(2026, 11, 9), 87, "TEST duplicate week", "E01", D(2026, 11, 14)],
         ["ENG-S2", D(2026, 11, 16), 82, None, "E01", D(2026, 11, 20)],
-        ["ENG-S2", D(2026, 11, 23), 84, None, "E01", D(2026, 11, 27)],
-        ["ENG-S4", D(2026, 11, 9), 2, None, "E01", D(2026, 11, 13)],
+        # entered on 2 Dec, after meeting W49 (KPI week 23 Nov) was frozen on 1 Dec: chk_Frozen warning
+        ["ENG-S2", D(2026, 11, 23), 84, None, "E01", D(2026, 12, 2)],
+        # exactly the critical threshold (5) of a "Lower is better" KPI: Warning, not Critical (boundary test)
+        ["ENG-S4", D(2026, 11, 9), 5, None, "E01", D(2026, 11, 13)],
         ["ENG-S4", D(2026, 11, 16), 6, None, "E01", D(2026, 11, 20)],
         # ENG-S4 for week 2026-11-23 is missing on purpose (completeness warning)
         # broken on purpose: unknown KPI code
@@ -137,6 +142,11 @@ def main(out: Path):
             tbl.ref = f"{start}:{end_col_letter}{1 + max(len(rows), 1)}"
             if tbl.autoFilter is not None:
                 tbl.autoFilter.ref = tbl.ref
+    # Settings: the Engineering department for ENG-X3
+    ws = wb["Settings"]
+    for row in ws.iter_rows(min_row=2):
+        if row[0].value == "EngineeringDepartmentID":
+            row[1].value = "TEST-ENG"
     wb.save(out)
     print(f"wrote {out}")
 
