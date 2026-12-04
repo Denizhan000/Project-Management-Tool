@@ -281,8 +281,8 @@ Each stage ends with a review by you before the next starts (spec section 12).
 | 1 | Source Data Assessment for SHE and Purchasing (filled checklist, section 5) and for any existing Engineering KPI file | Workbooks from you (Q2–Q4) | Blocked on files |
 | 2 | KPI Definition Document (final catalogue, owners, formulas; targets entered by you) | Stage 1 engineering review, Q5 | Blocked |
 | 3 | Data model: diagram, entity and field definitions, source-to-target mapping, data quality rules (finalised) | Stage 1 | Blocked |
-| 4a | `WOR_Register.xlsx` template (meetings, actions, action updates, escalations, priorities, decisions, recognition, feedback, agenda, KPI definitions/thresholds, departments, employees, lists) | Q6, Q7 | Can start after blueprint approval |
-| 4b | Power Query: shared functions (load table, add source/timestamp columns, validation, import log) | Blueprint approval | Can start after blueprint approval |
+| 4a | `WOR_Register.xlsx` template (meetings, actions, action updates, escalations, priorities, decisions, recognition, feedback, agenda, departments, employees, lists). KPI tables move to stage 5. | Q6, Q7 | **Built, for review** (docs/register-and-powerquery.md) |
+| 4b | Power Query: shared functions (load table, add source/timestamp columns, validation, import log) + register queries + first DAX measures (actions, escalations, priorities) | Blueprint approval | **Built, for review; not yet run in Power BI** |
 | 4c | Power Query: SHE and Purchasing ingestion + validation | Stage 3 | Blocked |
 | 5 | KPI model: KPIActuals ingestion, thresholds, DAX measures, previous-week and trend | Stage 2 | Blocked |
 | 6 | Action Management: register ingestion, overdue logic, links to SHE/Purchasing records, no-duplicate rule | 4a, 4c | – |
