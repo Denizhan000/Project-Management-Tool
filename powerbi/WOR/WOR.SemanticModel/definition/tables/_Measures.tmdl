@@ -291,6 +291,51 @@ table _Measures
 	measure 'Overdue Engineering Actions' = CALCULATE ( [Overdue Actions], Actions[SourceModule] = "Engineering" )
 		lineageTag: 34716ee0-817d-5426-a642-d29697d54990
 
+	measure 'EVM PV' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( EVM[PV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+		lineageTag: b1c077da-a6aa-5be1-9143-d7fa75f905ca
+
+	measure 'EVM EV' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( EVM[EV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+		lineageTag: 7f859c9b-f819-5afd-ab3e-bb26be365217
+
+	measure 'EVM AC' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( EVM[AC] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+		lineageTag: 8f5860e7-32c5-549a-b536-68de95f068fb
+
+	measure 'EVM BAC' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( EVM[BAC] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+		lineageTag: 10272a80-20f6-546b-a033-5f02ea65e114
+
+	measure 'EVM SPI' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( EVM[SPI] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+		lineageTag: daf16b3c-43da-5b07-8d27-02e6c7a73ce6
+
+	measure 'EVM CPI' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( EVM[CPI] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+		lineageTag: 77681e20-e81a-575c-9165-8254978373bf
+
+	measure 'EVM SV' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( EVM[SV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+		lineageTag: 692da06e-6eae-5039-bfd9-90433e8294f1
+
+	measure 'EVM CV' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( EVM[CV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+		lineageTag: 1ad0c864-1741-5547-937e-18250a064ba3
+
+	measure 'EVM EAC' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( EVM[EAC] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+		lineageTag: a5cb6983-7cb6-576f-b2b1-d729ba3011e8
+
 	column Placeholder
 		isHidden
 		lineageTag: 36889ad2-c231-5b57-be6c-0f388449b556

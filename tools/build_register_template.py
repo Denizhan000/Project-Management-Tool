@@ -55,13 +55,14 @@ SETTINGS = [
 ]
 
 # --- Provisional Engineering KPI catalogue (blueprint section 4) ------------
-# Status = Proposed: none of these is claimed to be measured today. No owners,
-# targets or thresholds are filled in; those come from the company.
+# Status = Active for the KPIs selected on 2026-12-04 (ENG-X3, ENG-S1, ENG-X7, ENG-C1..C5); the rest stay
+# Proposed. None is claimed to be measured today. No owners, targets or thresholds are filled in; those come
+# from the company.
 KPI_CATALOGUE = [
     # KPICode, KPIName, Description, Category, Formula, Unit, Direction, DepartmentID, OwnerID, DataSource, CalculateOnlyIf, Status
     ("ENG-S1", "Milestone Achievement Rate", "Share of milestones due in the week that were achieved on or before their baseline date", "Schedule",
      "Milestones achieved on/before baseline date in period / milestones due in period", "%", "Higher is better", None, None,
-     "Milestone list with baseline and actual dates", "A milestone baseline exists", "Proposed"),
+     "Typed weekly by the KPI owner until the milestone source is confirmed", "A milestone baseline exists", "Active"),
     ("ENG-S2", "Engineering Deliverable Completion", "Deliverables completed compared with deliverables planned to date", "Schedule",
      "Deliverables completed / deliverables planned to date", "%", "Higher is better", None, None,
      "Deliverable register with planned and actual completion", "A deliverable list exists", "Proposed"),
@@ -72,15 +73,15 @@ KPI_CATALOGUE = [
      "Count of deliverables past due date and not complete", "count", "Lower is better", None, None,
      "Deliverable register", "A deliverable list exists", "Proposed"),
     ("ENG-C1", "SPI - Schedule Performance Index", "Earned value compared with planned value", "Cost/EVM",
-     "EV / PV", "ratio", "Higher is better", None, None, "PV and EV from a cost-loaded baseline", "A valid EVM baseline exists", "Proposed"),
+     "EV / PV", "ratio", "Higher is better", None, None, "EVM sheet (PV, EV per project per week)", "A valid EVM baseline exists", "Active"),
     ("ENG-C2", "CPI - Cost Performance Index", "Earned value compared with actual cost", "Cost/EVM",
-     "EV / AC", "ratio", "Higher is better", None, None, "EV and AC", "A valid EVM baseline and actual costs exist", "Proposed"),
+     "EV / AC", "ratio", "Higher is better", None, None, "EVM sheet (EV, AC per project per week)", "A valid EVM baseline and actual costs exist", "Active"),
     ("ENG-C3", "SV - Schedule Variance", "Earned value minus planned value", "Cost/EVM",
-     "EV - PV", "currency", "Higher is better", None, None, "PV and EV", "A valid EVM baseline exists", "Proposed"),
+     "EV - PV", "currency", "Higher is better", None, None, "EVM sheet (PV, EV per project per week)", "A valid EVM baseline exists", "Active"),
     ("ENG-C4", "CV - Cost Variance", "Earned value minus actual cost", "Cost/EVM",
-     "EV - AC", "currency", "Higher is better", None, None, "EV and AC", "A valid EVM baseline and actual costs exist", "Proposed"),
+     "EV - AC", "currency", "Higher is better", None, None, "EVM sheet (EV, AC per project per week)", "A valid EVM baseline and actual costs exist", "Active"),
     ("ENG-C5", "EAC - Estimate at Completion", "Forecast total cost at completion", "Cost/EVM",
-     "BAC / CPI (method to confirm)", "currency", "Information only", None, None, "BAC and CPI", "CPI is valid and BAC is known", "Proposed"),
+     "BAC / CPI (typical-variance method)", "currency", "Information only", None, None, "EVM sheet (BAC per project)", "CPI is valid and BAC is known for every project", "Active"),
     ("ENG-X1", "Scope Change Rate", "Approved scope changes compared with baseline scope", "Execution",
      "Approved scope changes in period / baseline scope items (or count per period)", "% or count", "Lower is better", None, None,
      "Change request log", "A change log exists", "Proposed"),
@@ -88,7 +89,10 @@ KPI_CATALOGUE = [
      "Count of open risks rated critical", "count", "Lower is better", None, None, "Risk register with rating", "A risk register exists", "Proposed"),
     ("ENG-X3", "Overdue Engineering Actions", "Open engineering actions past their due date", "Execution",
      "Count of open actions with SourceModule = Engineering and CurrentDueDate before the meeting date", "count", "Lower is better", None, None,
-     "Shared Actions table (shown on the KPI page from the action tracker; not entered here)", "Always available", "Proposed"),
+     "Shared Actions table (shown on the KPI page from the action tracker; not entered here)", "Always available", "Active"),
+    ("ENG-X7", "High or Critical Risks Without a Current Response", "Open high or critical risks whose response is missing or past its due date", "Execution",
+     "Count of open high or critical risks with no response, or a response past its due date", "count", "Lower is better", None, None,
+     "Typed weekly by the KPI owner until the risk register source is confirmed", "A risk register with owner and response date exists", "Active"),
     ("ENG-X4", "Engineering Deliverable Quality", "Deliverables accepted first time", "Quality",
      "Deliverables accepted first time / deliverables submitted", "%", "Higher is better", None, None,
      "Review or acceptance log", "Definition agreed with engineering", "Proposed"),
@@ -136,6 +140,9 @@ TABLES: dict[str, list[tuple[str, str]]] = {
                       ("ApprovedBy", "ref:tblEmployees[EmployeeID]"), ("Comment", "text")],
     "KPIActuals": [("KPICode", "ref:tblKPIs[KPICode]"), ("WeekStart", "date"), ("ActualValue", "num"),
                    ("Comment", "text"), ("EnteredBy", "ref:tblEmployees[EmployeeID]"), ("EnteredOn", "date")],
+    "EVM": [("ProjectCode", "text"), ("ProjectName", "text"), ("WeekStart", "date"), ("PV", "num"), ("EV", "num"),
+            ("AC", "num"), ("BAC", "num"), ("EnteredBy", "ref:tblEmployees[EmployeeID]"), ("EnteredOn", "date"),
+            ("Comment", "text")],
     "Feedback": [("FeedbackID", "id"), ("FeedbackType", "list:FeedbackType"), ("Description", "text"),
                  ("DepartmentID", "ref:tblDepartments[DepartmentID]"), ("OwnerID", "ref:tblEmployees[EmployeeID]"),
                  ("MeetingID", "ref:tblMeetings[MeetingID]"), ("FollowUpActionID", "ref:tblActions[ActionID]")],
@@ -153,9 +160,12 @@ README = [
     "6. IDs must be unique and never reused. Suggested formats: WOR-2026-W49 (meeting), A-0001 (action), E-0001 (escalation).",
     "7. Fill Departments and Employees first; other sheets pick from them.",
     "8. Lists and Agenda can be edited by the WOR coordinator. IsClosed in Lists decides which statuses count as closed.",
-    "9. KPIs: the catalogue is PROVISIONAL (Status = Proposed). Set Status = Active only for KPIs that are really measured, with an owner.",
+    "9. KPIs: Active = selected for the WOR (2026-12-04: ENG-X3, ENG-S1, ENG-X7, ENG-C1 to ENG-C5). Each active KPI needs an owner and a department.",
     "10. KPIThresholds: one row per KPI per change, with EffectiveFrom. Never edit an old row; add a new one so past weeks keep their old targets.",
     "11. KPIActuals: one row per KPI per week (WeekStart = Monday of the measured week). Append only; never overwrite a past week.",
+    "    Do not type ENG-X3 or ENG-C1 to ENG-C5: the report calculates them.",
+    "12. EVM: one row per engineering project per week. PV, EV and AC are cumulative to date and must come from a cost-loaded baseline;",
+    "    never estimate EV from a guessed percentage complete. BAC is the project's budget at completion. Append only.",
     "",
     "Invalid rows are not dropped. They appear on the report's Data Quality page with the reason.",
 ]

@@ -277,13 +277,13 @@ expression chk_Priorities =
 
 	annotation PBI_ResultType = Table
 
-/// chk_KPIs: KPI-level rules. - every Active KPI has a threshold row (Warning) - every Active KPI has a value for the KPI week of every held meeting (Warning) KPIs calculated in the report (KPIs[IsEnteredWeekly] = false) are excluded from the value check.
+/// chk_KPIs: KPI-level rules. - every Active KPI has a threshold row, except "Information only" KPIs (Warning) - every Active KPI has a value for the KPI week of every held meeting (Warning) KPIs calculated in the report (KPIs[IsEnteredWeekly] = false) are excluded from the value check.
 expression chk_KPIs =
 		let
 		    Active = Table.SelectRows(KPIs, each [Status] = "Active" and [IsValid]),
 		    ValidThr = Table.SelectRows(KPIThresholds, each [IsValid])[KPICode],
 		    NoThreshold = List.Transform(
-		        List.Select(Active[KPICode], each not List.Contains(ValidThr, _)),
+		        List.Select(Table.SelectRows(Active, each [Direction] <> "Information only")[KPICode], each not List.Contains(ValidThr, _)),
 		        each "Active KPI " & _ & " has no valid threshold row"),
 		    HeldWeeks = List.Distinct(List.RemoveNulls(Table.SelectRows(Meetings, each [Status] = "Held")[KPIWeekStart])),
 		    ValidActuals = Table.Buffer(Table.SelectRows(KPIActuals, each [IsValid])),

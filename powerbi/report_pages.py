@@ -183,7 +183,7 @@ def page_kpis():
         "KPI results for the KPI week",
         filters=[in_filter("activeOnly", "KPIs", "Status", ["Active"])],
         objects=status_colour(f"{M}.KPI Status")))
-    v.append(container(f"{p}_trend", 10, 450, 1260, 260, 31, {
+    v.append(container(f"{p}_trend", 10, 450, 620, 260, 31, {
         "visualType": "lineChart",
         "query": {"queryState": {
             "Category": {"projections": [column("Calendar", "WeekStart", "Week")]},
@@ -191,6 +191,12 @@ def page_kpis():
             "Series": {"projections": [column("KPIs", "KPICode", "KPI")]}}},
         "visualContainerObjects": title("Weekly trend (values up to the KPI week)")},
         filters=[in_filter("activeOnlyTrend", "KPIs", "Status", ["Active"])]))
+    v.append(table(p, "evm", 640, 450, 630, 260, 32, [
+        column("EVM", "ProjectCode", "Project"), column("EVM", "ProjectName", "Name"),
+        measure("EVM PV", "PV"), measure("EVM EV", "EV"), measure("EVM AC", "AC"),
+        measure("EVM SPI", "SPI"), measure("EVM CPI", "CPI"), measure("EVM SV", "SV"),
+        measure("EVM CV", "CV"), measure("EVM EAC", "EAC")],
+        "Earned value by project (KPI week; blank = no valid EVM row)"))
     return {"name": "engineering_kpis", "displayName": "2 Engineering KPIs", "visuals": v}
 
 

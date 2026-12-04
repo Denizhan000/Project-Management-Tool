@@ -39,7 +39,7 @@ def tag(*parts: str) -> str:
 # ---------------------------------------------------------------------------
 LOADED = ["Lists", "Departments", "Employees", "Meetings", "Agenda", "Actions", "ActionUpdates",
           "Escalations", "Priorities", "Decisions", "Recognition", "Feedback",
-          "KPIs", "KPIThresholds", "KPIActuals", "Calendar", "ValidationIssues", "DataImportLog"]
+          "KPIs", "KPIThresholds", "EVM", "KPIActuals", "Calendar", "ValidationIssues", "DataImportLog"]
 HELPERS = ["fnGetWorkbook", "fnReadTable", "fnValidate", "fnAddIssue", "fnListValues", "fnClosedValues",
            "fnSetting", "fnIssues", "fnImportLog", "Settings", "chk_Agenda", "chk_Priorities", "chk_KPIs"]
 
@@ -50,6 +50,7 @@ EXTRA = {
     "Agenda": [("StartOffsetMin", "number"), ("StartTime", "time"), ("EndTime", "time"), ("Slot", "text")],
     "Actions": [("IsClosed", "bool"), ("DueDateChanged", "bool")],
     "Escalations": [("IsClosed", "bool")],
+    "EVM": [("SPI", "number"), ("CPI", "number"), ("SV", "number"), ("CV", "number"), ("EAC", "number")],
     "Priorities": [("IsClosed", "bool")],
     "KPIs": [("IsEnteredWeekly", "bool")],
     "KPIThresholds": [("Direction", "text")],
@@ -89,6 +90,7 @@ RELATIONSHIPS = [
     ("KPIs.OwnerID", "Employees.EmployeeID", False),
     ("KPIs.DepartmentID", "Departments.DepartmentID", False),
     ("KPIActuals.WeekStart", "Calendar.Date", True),
+    ("EVM.WeekStart", "Calendar.Date", True),
     ("Actions.CompletionDate", "Calendar.Date", False),   # used with USERELATIONSHIP for completion trends
     ("Actions.CreatedDate", "Calendar.Date", False),
 ]

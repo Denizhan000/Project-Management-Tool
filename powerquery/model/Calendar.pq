@@ -3,7 +3,7 @@
 let
     Dates = List.RemoveNulls(
         Meetings[MeetingDate] & Actions[CreatedDate] & Actions[CurrentDueDate] & Actions[CompletionDate]
-        & Escalations[EventDate] & KPIActuals[WeekStart] & {Date.From(DateTime.LocalNow())}),
+        & Escalations[EventDate] & KPIActuals[WeekStart] & EVM[WeekStart] & {Date.From(DateTime.LocalNow())}),
     FirstDay = #date(Date.Year(List.Min(Dates)), 1, 1),
     LastDay = #date(Date.Year(List.Max(Dates)), 12, 31),
     Days = List.Dates(FirstDay, Duration.Days(LastDay - FirstDay) + 1, #duration(1, 0, 0, 0)),

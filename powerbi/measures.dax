@@ -284,3 +284,45 @@ RETURN CALCULATE ( MAX ( KPIActuals[Target] ), KEEPFILTERS ( KPIActuals[WeekStar
 
 // ENG-X3: calculated from the shared action tracker (same rule as Overdue Actions)
 Overdue Engineering Actions = CALCULATE ( [Overdue Actions], Actions[SourceModule] = "Engineering" )
+
+// =====================================================================================
+// EVM by project (ENG-C1..C5 breakdown). The formulas live in Power Query (EVM.pq); these
+// measures only read the values for the KPI week of the selected meeting. Use with
+// EVM[ProjectCode] on rows. A week with missing PV, EV or AC is flagged and shows blank.
+// =====================================================================================
+
+EVM PV =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[PV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM EV =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[EV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM AC =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[AC] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM BAC =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[BAC] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM SPI =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[SPI] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM CPI =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[CPI] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM SV =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[SV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM CV =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[CV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM EAC =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[EAC] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )

@@ -1,0 +1,211 @@
+/// EVM: earned value data per engineering project per week (append-only), for KPIs ENG-C1 to ENG-C5. PV, EV and AC are cumulative to date, from a cost-loaded baseline (spec 4.3). Nothing is estimated here: a week with PV, EV or AC missing is flagged and gives no index. This query is the ONLY place the EVM formulas live: SPI = EV/PV, CPI = EV/AC, SV = EV-PV, CV = EV-AC, EAC = BAC/CPI (typical-variance method). KPIActuals uses the per-week totals of valid rows for the all-projects values.
+table EVM
+	lineageTag: a3310890-1008-5ead-96e7-de76aa4ed9ee
+
+	column ProjectCode
+		dataType: string
+		lineageTag: 4bb71ba8-0805-59ef-88ae-4be6bb47b62e
+		summarizeBy: none
+		sourceColumn: ProjectCode
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProjectName
+		dataType: string
+		lineageTag: a982c1c9-8704-5881-a989-34f54d62939e
+		summarizeBy: none
+		sourceColumn: ProjectName
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekStart
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: a72408db-aa2d-5861-9eea-f211e1b4afaf
+		summarizeBy: none
+		sourceColumn: WeekStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PV
+		dataType: double
+		lineageTag: 0f96b16b-c1b6-53d7-8f84-7227bf2871f9
+		summarizeBy: none
+		sourceColumn: PV
+
+		annotation SummarizationSetBy = Automatic
+
+	column EV
+		dataType: double
+		lineageTag: c4508089-3aae-5e31-9faf-cc727e96b89a
+		summarizeBy: none
+		sourceColumn: EV
+
+		annotation SummarizationSetBy = Automatic
+
+	column AC
+		dataType: double
+		lineageTag: 1b35d3ec-6d03-59e0-b60c-4ca133ed3e3d
+		summarizeBy: none
+		sourceColumn: AC
+
+		annotation SummarizationSetBy = Automatic
+
+	column BAC
+		dataType: double
+		lineageTag: fb1a2675-1634-56b9-8b06-fd7541a332ee
+		summarizeBy: none
+		sourceColumn: BAC
+
+		annotation SummarizationSetBy = Automatic
+
+	column EnteredBy
+		dataType: string
+		lineageTag: add53c29-50ad-54ea-a1e5-0d85ee39e76a
+		summarizeBy: none
+		sourceColumn: EnteredBy
+
+		annotation SummarizationSetBy = Automatic
+
+	column EnteredOn
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 3153f6e2-dfdf-5bd8-b2bf-ea9078673c21
+		summarizeBy: none
+		sourceColumn: EnteredOn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Comment
+		dataType: string
+		lineageTag: 952eaa0f-522a-55e8-92b0-a389026e83fa
+		summarizeBy: none
+		sourceColumn: Comment
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: 05777cec-be62-5d88-87e4-17370b4796da
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: aaab87da-6006-5fa9-bcd1-922026267e3c
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: b03174f9-66ec-550c-abe5-59b32d4ca04c
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: 78464804-cc6b-5a47-8bf5-72a1fdf69890
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 947ed71d-2a3b-50a7-95b5-32d5dbdeda30
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d6e49080-05fb-5b52-870c-830e56471d53
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	column SPI
+		dataType: double
+		lineageTag: 89a37587-41aa-5e53-bc47-19fb6d864a48
+		summarizeBy: none
+		sourceColumn: SPI
+
+		annotation SummarizationSetBy = Automatic
+
+	column CPI
+		dataType: double
+		lineageTag: e502908d-03fa-560e-84b8-636fd829eb10
+		summarizeBy: none
+		sourceColumn: CPI
+
+		annotation SummarizationSetBy = Automatic
+
+	column SV
+		dataType: double
+		lineageTag: a5d0f807-f5e3-5a70-8c93-11761149cb43
+		summarizeBy: none
+		sourceColumn: SV
+
+		annotation SummarizationSetBy = Automatic
+
+	column CV
+		dataType: double
+		lineageTag: d6202c7b-0c76-55c0-842c-17b516310e24
+		summarizeBy: none
+		sourceColumn: CV
+
+		annotation SummarizationSetBy = Automatic
+
+	column EAC
+		dataType: double
+		lineageTag: fe9bfc9e-dad0-5fbf-8b04-dfdd342d4404
+		summarizeBy: none
+		sourceColumn: EAC
+
+		annotation SummarizationSetBy = Automatic
+
+	partition EVM = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblEVM"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"ProjectCode", "text"}, {"ProjectName", "text"}, {"WeekStart", "date"}, {"PV", "number"},
+				                 {"EV", "number"}, {"AC", "number"}, {"BAC", "number"}, {"EnteredBy", "text"},
+				                 {"EnteredOn", "date"}, {"Comment", "text"}},
+				        Required = {"ProjectCode", "WeekStart", "PV", "EV", "AC"},
+				        Allowed = {{"EnteredBy", Employees[EmployeeID]}},
+				        Key = {"ProjectCode", "WeekStart"}
+				    ]),
+				    RuleMonday = fnAddIssue(Validated, each [WeekStart] <> null and Date.DayOfWeek([WeekStart], Day.Monday) <> 0,
+				        "WeekStart must be a Monday"),
+				    RuleNegative = fnAddIssue(RuleMonday, each List.AnyTrue(List.Transform({[PV], [EV], [AC], [BAC]}, (v) => v <> null and v < 0)),
+				        "PV, EV, AC and BAC cannot be negative"),
+				    Div = (a, b) => if a = null or b = null or b = 0 then null else a / b,
+				    WithSPI = Table.AddColumn(RuleNegative, "SPI", each if [IsValid] then Div([EV], [PV]) else null, type nullable number),
+				    WithCPI = Table.AddColumn(WithSPI, "CPI", each if [IsValid] then Div([EV], [AC]) else null, type nullable number),
+				    WithSV = Table.AddColumn(WithCPI, "SV", each if [IsValid] then [EV] - [PV] else null, type nullable number),
+				    WithCV = Table.AddColumn(WithSV, "CV", each if [IsValid] then [EV] - [AC] else null, type nullable number),
+				    WithEAC = Table.AddColumn(WithCV, "EAC", each if [IsValid] then Div([BAC], [CPI]) else null, type nullable number)
+				in
+				    WithEAC
+
+	annotation PBI_ResultType = Table

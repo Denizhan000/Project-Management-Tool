@@ -21,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_register_template import KPI_CATALOGUE  # noqa: E402
 TEMPLATE = ROOT / "templates" / "WOR_Register.xlsx"
 D = dt.date
+TEST_ACTIVE = {"ENG-S2", "ENG-S4", "ENG-C1", "ENG-C2", "ENG-C5"}
 
 ROWS = {
     "tblDepartments": [
@@ -75,16 +76,19 @@ ROWS = {
         # broken on purpose: a date typed as text that is not a real date
         ["REC-002", "2026-13-45", "Test person", "TEST-SHE", "TEST invalid date", "WOR-2026-W49"],
     ],
-    # KPI catalogue: two KPIs switched to Active with a test owner; all values are made up.
+    # KPI catalogue: the test switches exactly these KPIs to Active with a test owner (independent of the
+    # template's own selection, so expected values stay stable); all values are made up.
     "tblKPIs": [
-        list(k[:7]) + (["TEST-ENG", "E01"] if k[0] in ("ENG-S2", "ENG-S4") else [None, None]) + list(k[9:11])
-        + (["Active"] if k[0] in ("ENG-S2", "ENG-S4") else [k[11]])
+        list(k[:7]) + (["TEST-ENG", "E01"] if k[0] in TEST_ACTIVE else [None, None]) + list(k[9:11])
+        + (["Active"] if k[0] in TEST_ACTIVE else ["Proposed"])
         for k in KPI_CATALOGUE
     ],
     "tblKPIThresholds": [
         ["ENG-S2", D(2026, 11, 1), 90, 80, 70, "E01", "Test threshold"],
         ["ENG-S2", D(2026, 11, 23), 95, 85, 75, "E01", "Test threshold raised (checks effective dating)"],
         ["ENG-S4", D(2026, 11, 1), 0, 3, 5, "E01", "Test threshold"],
+        ["ENG-C1", D(2026, 11, 1), 1.0, 0.95, 0.9, "E01", "Test threshold"],
+        ["ENG-C2", D(2026, 11, 1), 1.0, 0.95, 0.9, "E01", "Test threshold"],
     ],
     "tblKPIActuals": [
         ["ENG-S2", D(2026, 11, 9), 88, None, "E01", D(2026, 11, 13)],
@@ -98,6 +102,13 @@ ROWS = {
         # ENG-S4 for week 2026-11-23 is missing on purpose (completeness warning)
         # broken on purpose: unknown KPI code
         ["ENG-ZZ", D(2026, 11, 23), 1, "TEST broken row", "E01", D(2026, 11, 27)],
+    ],
+    # EVM: two made-up projects; PV, EV, AC cumulative. Week 16 Nov of project 2 has no AC on purpose.
+    "tblEVM": [
+        ["TEST-PRJ-1", "Test project 1", D(2026, 11, 16), 80, 70, 90, 500, "E01", D(2026, 11, 20), None],
+        ["TEST-PRJ-2", "Test project 2", D(2026, 11, 16), 150, 150, None, 1000, "E01", D(2026, 11, 20), "TEST broken row: AC missing"],
+        ["TEST-PRJ-1", "Test project 1", D(2026, 11, 23), 100, 90, 120, 500, "E01", D(2026, 11, 27), None],
+        ["TEST-PRJ-2", "Test project 2", D(2026, 11, 23), 200, 210, 200, 1000, "E01", D(2026, 11, 27), None],
     ],
     "tblFeedback": [
         ["FB-001", "Support request", "Test feedback", "TEST-PUR", "E03", "WOR-2026-W49", "A-0004"],

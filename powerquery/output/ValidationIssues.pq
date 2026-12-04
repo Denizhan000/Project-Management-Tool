@@ -3,7 +3,7 @@
 let
     RowIssues = List.Transform(
         {Lists, Departments, Employees, Meetings, Agenda, Actions, ActionUpdates, Escalations,
-         Priorities, Decisions, Recognition, Feedback, KPIs, KPIThresholds, KPIActuals},
+         Priorities, Decisions, Recognition, Feedback, KPIs, KPIThresholds, EVM, KPIActuals},
         fnIssues
     ),
     Combined = Table.Combine(RowIssues & {chk_Agenda, chk_Priorities, chk_KPIs}),
