@@ -77,11 +77,9 @@ Power Query re-reads the sources on every refresh and **cannot write data back**
 | SHE and Purchasing weekly summaries (open count, new, closed, overdue) | The source workbooks show **current** state only. To report "last week vs this week" reliably we need a weekly frozen copy. **[Needs input]** Choose one: (1) the coordinator saves a dated copy of each source file into `03_Snapshots` before the meeting (manual, zero cost); (2) Power Automate copies them on a schedule (needs licence confirmation); (3) a small script copies them. Power Query then combines the snapshot folder. |
 | DataImportLog | Each refresh produces the current log. A persistent history of refreshes needs the same snapshot mechanism. Phase 1 proposal: the log of the current refresh is shown on the report, and the weekly snapshot preserves it. |
 
-### 1.5 Python vs Power Query (reconciling the earlier choice)
+### 1.5 Python vs Power Query – decided
 
-On 4 December you chose "Python pipeline + Power BI" on a question I asked before the full specification arrived. The specification (section 6.1) names **Power Query** for ingestion and transformation and **DAX** for calculations, and asks for no unnecessary infrastructure. These conflict, so I am asking you to confirm (see section 8, question Q1).
-
-**[Proposal]** Follow the specification: Power Query + DAX for everything that runs in production. A Python script would be used at most as optional developer tooling (for example to profile a workbook during the Source Data Assessment), never as a required weekly step. The early Python prototype I wrote before the specification arrived is **not** in this repository; it is kept as a reference file only, and its EVM formula tests can be reused as test cases for the DAX measures.
+**[Confirmed 2026-12-04]** Production uses **Power Query + DAX only**, as in spec section 6.1. Nothing extra is installed on user machines. Python may be used only as optional developer tooling (for example to profile a workbook during the Source Data Assessment), never as a required weekly step. The early Python prototype is not in this repository; its EVM formula tests can be reused as test cases for the DAX measures.
 
 ---
 
@@ -284,7 +282,7 @@ Each stage ends with a review by you before the next starts (spec section 12).
 | 2 | KPI Definition Document (final catalogue, owners, formulas; targets entered by you) | Stage 1 engineering review, Q5 | Blocked |
 | 3 | Data model: diagram, entity and field definitions, source-to-target mapping, data quality rules (finalised) | Stage 1 | Blocked |
 | 4a | `WOR_Register.xlsx` template (meetings, actions, action updates, escalations, priorities, decisions, recognition, feedback, agenda, KPI definitions/thresholds, departments, employees, lists) | Q6, Q7 | Can start after blueprint approval |
-| 4b | Power Query: shared functions (load table, add source/timestamp columns, validation, import log) | Q1 | Can start after blueprint approval |
+| 4b | Power Query: shared functions (load table, add source/timestamp columns, validation, import log) | Blueprint approval | Can start after blueprint approval |
 | 4c | Power Query: SHE and Purchasing ingestion + validation | Stage 3 | Blocked |
 | 5 | KPI model: KPIActuals ingestion, thresholds, DAX measures, previous-week and trend | Stage 2 | Blocked |
 | 6 | Action Management: register ingestion, overdue logic, links to SHE/Purchasing records, no-duplicate rule | 4a, 4c | – |
@@ -300,7 +298,7 @@ Testing approach **[Proposal]**: a small anonymised test copy of each source wit
 
 | # | Question / file | Why it is needed | Blocks |
 |---|---|---|---|
-| Q1 | Confirm Power Query + DAX only (per spec), or keep a Python step | Spec and earlier card answer conflict (1.5) | 4b onward |
+| Q1 | ~~Power Query + DAX only, or keep Python?~~ **Answered: Power Query + DAX only** | – | – |
 | Q2 | The SHE workbook (or an anonymised copy with the real structure) | Section 5 assessment, mapping | 1, 3, 4c |
 | Q3 | The Purchasing workbook (or anonymised copy) | Same | 1, 3, 4c |
 | Q4 | Any existing Engineering KPI workbook or report template, and whether engineering has cost-loaded baselines (PV/EV/AC) | Decides which KPIs are possible; EVM KPIs only with valid data | 2, 5 |
