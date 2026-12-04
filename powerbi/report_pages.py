@@ -121,7 +121,7 @@ def table(page: str, name: str, x, y, w, h, z, projections: list[dict], label: s
 
 def bar(page: str, name: str, x, y, w, h, z, category: dict, values: list[dict], label: str) -> dict:
     return container(f"{page}_{name}", x, y, w, h, z, {
-        "visualType": "clusteredBarChart",
+        "visualType": "clusteredColumnChart",
         "query": {"queryState": {"Category": {"projections": [category]}, "Y": {"projections": values}}},
         "visualContainerObjects": title(label)})
 
@@ -212,11 +212,11 @@ def page_actions():
                        ("Actions Overdue From Previous Weeks", "Overdue from previous weeks"),
                        ("Actions Completed This Week", "Completed this week"),
                        ("Actions With Changed Due Date", "Due date changed")])
-    v += cards(p, 180, [("Escalations Still Open", "Still escalated"),
+    v += cards(p, 172, [("Escalations Still Open", "Still escalated"),
                         ("Escalations Awaiting Decision", "Awaiting decision"),
                         ("Escalations New This Week", "New this week"),
                         ("Escalations De-escalated This Week", "De-escalated this week")], prefix="esc", z0=20)
-    v.append(table(p, "actions", 10, 280, 760, 260, 30, [
+    v.append(table(p, "actions", 10, 265, 760, 227, 30, [
         column("Actions", "ActionID", "ID"), column("Actions", "Title"), column("Actions", "SourceModule", "Source"),
         column("Employees", "DisplayName", "Owner"), column("Actions", "CurrentDueDate", "Due"),
         column("Actions", "Status"), measure("Action Is Overdue", "Overdue")],
@@ -228,7 +228,7 @@ def page_actions():
                              "Where": [{"Condition": {"In": {"Expressions": [{"Column": {
                                  "Expression": {"SourceRef": {"Source": "a"}}, "Property": "IsClosed"}}],
                                  "Values": [[{"Literal": {"Value": "false"}}]]}}}]}}]))
-    v.append(table(p, "escalations", 780, 280, 490, 430, 31, [
+    v.append(table(p, "escalations", 780, 265, 490, 227, 31, [
         column("Escalations", "EscalationID", "ID"), column("Escalations", "EventDate", "Date"),
         column("Escalations", "CurrentLevel", "Level"), column("Escalations", "Status"),
         column("Escalations", "RequiredDecision", "Decision needed")],
@@ -236,7 +236,7 @@ def page_actions():
     # Spec 5 page 5: actions by department and by owner (open as of the meeting date)
     for i, (tbl, col, lbl) in enumerate([("Departments", "DepartmentName", "department"),
                                          ("Employees", "DisplayName", "owner")]):
-        v.append(bar(p, f"by{lbl[:4]}", 10 + i * 385, 550, 375, 160, 32 + i, column(tbl, col, lbl.title()),
+        v.append(bar(p, f"by{lbl[:4]}", 10 + i * 635, 500, 625, 210, 32 + i, column(tbl, col, lbl.title()),
                      [measure("Open Actions", "Open"), measure("Overdue Actions", "Overdue")],
                      f"Open and overdue actions by {lbl}"))
     return {"name": "actions_escalations", "displayName": "5 Actions & Escalations", "visuals": v}
@@ -245,7 +245,7 @@ def page_actions():
 def page_history():
     p = "p6"
     v = [header(p, "WOR History", "One row per meeting; each figure is as of that meeting's date"),
-         table(p, "meetings", 10, 80, 1260, 210, 10, [
+         table(p, "meetings", 10, 80, 1260, 200, 10, [
              column("Meetings", "MeetingID", "Meeting"), column("Meetings", "MeetingDate", "Date"),
              column("Meetings", "Status"), measure("Open Actions", "Open actions"),
              measure("Overdue Actions", "Overdue"), measure("Actions Completed This Week", "Completed that week"),
@@ -253,17 +253,17 @@ def page_history():
              measure("KPIs Critical", "KPIs critical"), measure("KPIs Warning", "KPIs warning")],
              "Meeting history", filters=[in_filter("p6_meetingStatus", "Meetings", "Status",
                                                     ["Held", "Planned", "Cancelled"])]),
-         container(f"{p}_completion", 10, 300, 1260, 180, 13, {
+         container(f"{p}_completion", 10, 290, 1260, 200, 13, {
              "visualType": "clusteredColumnChart",
              "query": {"queryState": {
                  "Category": {"projections": [column("Calendar", "WeekStart", "Week")]},
                  "Y": {"projections": [measure("Actions Created", "Created"), measure("Actions Completed", "Completed")]}}},
              "visualContainerObjects": title("Actions created and completed per week")}),
-         table(p, "priorities", 10, 490, 620, 220, 11, [
+         table(p, "priorities", 10, 500, 620, 210, 11, [
              column("Priorities", "MeetingID", "Meeting"), column("Priorities", "Rank"),
              column("Priorities", "Description", "Priority"), column("Priorities", "Status")],
              "Weekly priorities and whether they were completed"),
-         table(p, "decisions", 640, 490, 630, 220, 12, [
+         table(p, "decisions", 640, 500, 630, 210, 12, [
              column("Decisions", "MeetingID", "Meeting"), column("Decisions", "SectionNo", "Section"),
              column("Decisions", "Description", "Decision"), column("Decisions", "DecisionOwnerID", "Owner")],
              "Decisions")]

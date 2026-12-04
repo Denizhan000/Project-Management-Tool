@@ -48,8 +48,8 @@ Every page has the same meeting drop-down (synced). It lists held and planned me
 | 2 Engineering KPIs | 2 | KPI week; counts on track / warning / critical / missing; KPI table (actual, previous week, change, trend, target, warning, critical, coloured status, owner) for active KPIs; weekly trend chart |
 | 3 SHE | 1 | Placeholder until the SHE workbook is mapped |
 | 4 Purchasing | 3 | Placeholder until the Purchasing workbook is mapped |
-| 5 Actions & Escalations | 4, 5 | Action and escalation counts as of the meeting date; open actions table with overdue flag; escalation history |
-| 6 WOR History | all | One row per meeting with that week's figures; all priorities with status; all decisions |
+| 5 Actions & Escalations | 4, 5 | Action and escalation counts as of the meeting date; open actions table with overdue flag; escalation history; open and overdue actions by department and by owner |
+| 6 WOR History | all | One row per meeting with that week's figures; actions created and completed per week; all priorities with status; all decisions |
 | 7 Data Quality | – | Validation issues, import log, agenda with calculated time slots |
 
 ## 4. Test results (test register, meeting WOR-2026-W49)
@@ -74,5 +74,7 @@ To change queries, measures or pages, edit the source files and run `python tool
 - Confirm the status rule and `KPIReportingWeekOffset` (above).
 - Confirm which KPIs become Active, with owners, targets and thresholds (Q4, Q5).
 - Pages 3 and 4 wait for the SHE and Purchasing workbooks.
-- A Date table and per-project or per-department KPI breakdowns are added when the real KPI data shows they are needed.
+- Per-project or per-department KPI breakdowns are added when the real KPI data shows they are needed.
+- The **Calendar** date table (spec 6.2) is built in Power Query (`powerquery/model/Calendar.pq`). A DAX calendar was tried first and caused a circular reference on refresh. KPIActuals[WeekStart] is related to it; Actions[CreatedDate] and [CompletionDate] are related but inactive and used by the weekly trend measures.
+- Owner and department charts show a "(Blank)" column for actions or KPIs without a valid owner or department. These rows are also listed as validation issues.
 - The test file was saved in the Power BI Project format; `WOR_Phase1.pbix` from the earlier test is no longer needed.

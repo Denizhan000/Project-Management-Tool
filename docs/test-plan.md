@@ -1,6 +1,6 @@
 # Stage 9 – Acceptance test plan (Phase 1)
 
-**Status:** Draft. Tests marked *Automated* run in Power BI Desktop with the made-up test register. Real-data tests wait for your files.
+**Status:** Draft. Automatic checks last run 2026-12-04 in Power BI Desktop: 38 of 38 PASS. Tests marked *Automated* run in Power BI Desktop with the made-up test register. Real-data tests wait for your files.
 **Test data:** `WOR_Register_TEST.xlsx`, built by `tools/build_test_register.py`. Every row in it is made up, and every expected value below was worked out by hand from those rows.
 
 ## 1. How to run the automatic checks

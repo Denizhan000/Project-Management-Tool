@@ -3,10 +3,10 @@
   "name": "p6_decisions",
   "position": {
     "x": 640,
-    "y": 490,
+    "y": 500,
     "z": 12,
     "width": 630,
-    "height": 220,
+    "height": 210,
     "tabOrder": 12
   },
   "visual": {

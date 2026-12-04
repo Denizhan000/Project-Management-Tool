@@ -102,7 +102,7 @@ table _Measures
 			    )
 		lineageTag: 5c2af152-1b72-594f-9944-384122ea2f54
 
-	measure 'Actions Completed' = CALCULATE ( COUNTROWS ( Actions ), USERELATIONSHIP ( Actions[CompletionDate], Calendar[Date] ), Actions[IsClosed] = TRUE () )
+	measure 'Actions Completed' = CALCULATE ( COUNTROWS ( Actions ), USERELATIONSHIP ( Actions[CompletionDate], Calendar[Date] ), Actions[IsClosed] = TRUE (), NOT ISBLANK ( Actions[CompletionDate] ) )
 		lineageTag: a6b0f6bb-de47-562b-b815-cc6455213a21
 
 	measure 'Actions Created' = CALCULATE ( COUNTROWS ( Actions ), USERELATIONSHIP ( Actions[CreatedDate], Calendar[Date] ) )

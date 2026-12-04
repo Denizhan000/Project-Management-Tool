@@ -2,15 +2,15 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "p5_byowne",
   "position": {
-    "x": 395,
-    "y": 550,
+    "x": 645,
+    "y": 500,
     "z": 33,
-    "width": 375,
-    "height": 160,
+    "width": 625,
+    "height": 210,
     "tabOrder": 33
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {

@@ -104,9 +104,10 @@ RETURN
         RETURN IF ( due < AsOf && ( ISBLANK ( done ) || done > AsOf ), 1, 0 )
     )
 
-// For trend charts with Calendar[WeekStart] on the axis (inactive relationships to Calendar)
+// For trend charts with Calendar[WeekStart] on the axis (inactive relationships to Calendar).
+// A closed action without a CompletionDate is a validation issue and is not counted.
 Actions Completed =
-CALCULATE ( COUNTROWS ( Actions ), USERELATIONSHIP ( Actions[CompletionDate], Calendar[Date] ), Actions[IsClosed] = TRUE () )
+CALCULATE ( COUNTROWS ( Actions ), USERELATIONSHIP ( Actions[CompletionDate], Calendar[Date] ), Actions[IsClosed] = TRUE (), NOT ISBLANK ( Actions[CompletionDate] ) )
 
 Actions Created =
 CALCULATE ( COUNTROWS ( Actions ), USERELATIONSHIP ( Actions[CreatedDate], Calendar[Date] ) )

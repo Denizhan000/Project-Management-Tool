@@ -9,7 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["RegisterPath","fnGetWorkbook","fnReadTable","fnValidate","fnAddIssue","fnListValues","fnClosedValues","fnSetting","fnIssues","fnImportLog","Settings","chk_Agenda","chk_Priorities","chk_KPIs","Lists","Departments","Employees","Meetings","Agenda","Actions","ActionUpdates","Escalations","Priorities","Decisions","Recognition","Feedback","KPIs","KPIThresholds","KPIActuals","ValidationIssues","DataImportLog"]
+annotation PBI_QueryOrder = ["RegisterPath","fnGetWorkbook","fnReadTable","fnValidate","fnAddIssue","fnListValues","fnClosedValues","fnSetting","fnIssues","fnImportLog","Settings","chk_Agenda","chk_Priorities","chk_KPIs","Lists","Departments","Employees","Meetings","Agenda","Actions","ActionUpdates","Escalations","Priorities","Decisions","Recognition","Feedback","KPIs","KPIThresholds","KPIActuals","Calendar","ValidationIssues","DataImportLog"]
 
 ref table Lists
 ref table Departments
@@ -26,9 +26,9 @@ ref table Feedback
 ref table KPIs
 ref table KPIThresholds
 ref table KPIActuals
+ref table Calendar
 ref table ValidationIssues
 ref table DataImportLog
-ref table Calendar
 ref table _Measures
 
 ref cultureInfo en-US

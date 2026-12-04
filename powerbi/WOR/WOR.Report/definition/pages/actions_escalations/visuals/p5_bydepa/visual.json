@@ -3,14 +3,14 @@
   "name": "p5_bydepa",
   "position": {
     "x": 10,
-    "y": 550,
+    "y": 500,
     "z": 32,
-    "width": 375,
-    "height": 160,
+    "width": 625,
+    "height": 210,
     "tabOrder": 32
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "clusteredColumnChart",
     "query": {
       "queryState": {
         "Category": {

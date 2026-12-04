@@ -39,7 +39,7 @@ def tag(*parts: str) -> str:
 # ---------------------------------------------------------------------------
 LOADED = ["Lists", "Departments", "Employees", "Meetings", "Agenda", "Actions", "ActionUpdates",
           "Escalations", "Priorities", "Decisions", "Recognition", "Feedback",
-          "KPIs", "KPIThresholds", "KPIActuals", "ValidationIssues", "DataImportLog"]
+          "KPIs", "KPIThresholds", "KPIActuals", "Calendar", "ValidationIssues", "DataImportLog"]
 HELPERS = ["fnGetWorkbook", "fnReadTable", "fnValidate", "fnAddIssue", "fnListValues", "fnClosedValues",
            "fnSetting", "fnIssues", "fnImportLog", "Settings", "chk_Agenda", "chk_Priorities", "chk_KPIs"]
 
@@ -59,6 +59,8 @@ EXTRA = {
                    ("PerformanceStatus", "text"), ("TargetMet", "bool")],
 }
 FIXED = {
+    "Calendar": [("Date", "date"), ("Year", "int"), ("MonthNo", "int"), ("Month", "text"), ("WeekStart", "date"),
+                 ("ISOWeek", "int"), ("WeekLabel", "text")],
     "ValidationIssues": [("SourceFile", "text"), ("SourceTable", "text"), ("SourceRow", "int"),
                          ("Issues", "text"), ("Severity", "text")],
     "DataImportLog": [("ImportID", "text"), ("SourceFile", "text"), ("SourceTable", "text"),
@@ -66,28 +68,7 @@ FIXED = {
                       ("RecordsRejected", "int"), ("ErrorSummary", "text"), ("ImportStatus", "text")],
 }
 HIDDEN = {"SourceFile", "SourceTable", "ImportTimestamp"}
-
-# Calculated (DAX) tables: name -> (description, columns, DAX expression)
-CALENDAR_DAX = """VAR mn = MINX ( { MIN ( Meetings[MeetingDate] ), MIN ( Actions[CreatedDate] ), MIN ( KPIActuals[WeekStart] ), MIN ( Escalations[EventDate] ) }, [Value] )
-VAR mx = MAXX ( { MAX ( Meetings[MeetingDate] ), MAX ( Actions[CurrentDueDate] ), MAX ( KPIActuals[WeekStart] ), TODAY () }, [Value] )
-VAR y0 = YEAR ( COALESCE ( mn, TODAY () ) )
-VAR y1 = YEAR ( COALESCE ( mx, TODAY () ) )
-RETURN
-    ADDCOLUMNS (
-        CALENDAR ( DATE ( y0, 1, 1 ), DATE ( y1, 12, 31 ) ),
-        "Year", YEAR ( [Date] ),
-        "MonthNo", MONTH ( [Date] ),
-        "Month", FORMAT ( [Date], "yyyy-mm" ),
-        "WeekStart", [Date] - WEEKDAY ( [Date], 2 ) + 1,
-        "ISOWeek", WEEKNUM ( [Date], 21 ),
-        "WeekLabel", FORMAT ( YEAR ( [Date] - WEEKDAY ( [Date], 2 ) + 4 ), "0" ) & "-W" & FORMAT ( WEEKNUM ( [Date], 21 ), "00" )
-    )"""
-CALCULATED = {
-    "Calendar": ("Date dimension (spec 6.2): whole years covering meetings, actions, KPI weeks and today. Weeks start on Monday.",
-                 [("Date", "date"), ("Year", "int"), ("MonthNo", "int"), ("Month", "text"), ("WeekStart", "date"),
-                  ("ISOWeek", "int"), ("WeekLabel", "text")],
-                 CALENDAR_DAX),
-}
+DATE_TABLES = {"Calendar"}  # marked as date table; built in powerquery/model/Calendar.pq
 
 # (from table.column, to table.column, active)
 RELATIONSHIPS = [
@@ -169,23 +150,15 @@ def table_tmdl(name: str, code: str) -> str:
     parts = []
     if desc:
         parts.append(f"/// {desc}")
-    parts.append(f"table {name}\n\tlineageTag: {tag(name)}\n")
+    date_table = name in DATE_TABLES
+    parts.append(f"table {name}\n\tlineageTag: {tag(name)}\n" + ("\tdataCategory: Time\n" if date_table else ""))
     for col, kind in columns_for(name, code):
-        parts.append(column_tmdl(name, col, kind))
-    parts.append(f"\tpartition {name} = m\n\t\tmode: import\n\t\tsource =\n{indent(body, 4)}\n")
-    parts.append("\tannotation PBI_ResultType = Table\n")
-    return "\n".join(parts)
-
-
-def calculated_tmdl(name: str) -> str:
-    desc, cols, dax = CALCULATED[name]
-    parts = [f"/// {desc}", f"table {name}\n\tlineageTag: {tag(name)}\n\tdataCategory: Time\n"]
-    for col, kind in cols:
-        c = column_tmdl(name, col, kind).replace(f"\t\tsourceColumn: {col}", f"\t\tisNameInferred\n\t\tsourceColumn: [{col}]")
-        if col == "Date":
+        c = column_tmdl(name, col, kind)
+        if date_table and col == "Date":
             c = c.replace("\t\tdataType: dateTime", "\t\tdataType: dateTime\n\t\tisKey")
         parts.append(c)
-    parts.append(f"\tpartition {name} = calculated\n\t\tmode: import\n\t\tsource =\n{indent(dax, 4)}\n")
+    parts.append(f"\tpartition {name} = m\n\t\tmode: import\n\t\tsource =\n{indent(body, 4)}\n")
+    parts.append("\tannotation PBI_ResultType = Table\n")
     return "\n".join(parts)
 
 
@@ -252,7 +225,7 @@ def build_model(out: Path, name: str, register: str):
              "\t\tlegacyRedirects", "\t\treturnErrorValuesAsNull", "",
              "annotation __PBI_TimeIntelligenceEnabled = 0", "",
              "annotation PBI_QueryOrder = " + json.dumps(order, separators=(",", ":")), ""]
-    model += [f"ref table {t}" for t in LOADED + list(CALCULATED) + ["_Measures"]]
+    model += [f"ref table {t}" for t in LOADED + ["_Measures"]]
     model += ["", "ref cultureInfo en-US", ""]
     write(d / "model.tmdl", "\n".join(model))
 
@@ -268,8 +241,6 @@ def build_model(out: Path, name: str, register: str):
 
     for t in LOADED:
         write(d / "tables" / f"{t}.tmdl", table_tmdl(t, queries[t]))
-    for t in CALCULATED:
-        write(d / "tables" / f"{t}.tmdl", calculated_tmdl(t))
     tests = ROOT / "powerbi" / "tests"
     if tests.exists():
         names = []
