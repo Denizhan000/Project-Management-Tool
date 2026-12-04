@@ -1,0 +1,135 @@
+/// MeetingDecisions
+table Decisions
+	lineageTag: e88e50f3-0dc3-55ba-890f-92218963f57d
+
+	column DecisionID
+		dataType: string
+		lineageTag: 0a51e194-0410-5d1b-b562-9f550a76150e
+		summarizeBy: none
+		sourceColumn: DecisionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MeetingID
+		dataType: string
+		lineageTag: 5cf73d9d-909a-5154-8565-c46333b5d119
+		summarizeBy: none
+		sourceColumn: MeetingID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SectionNo
+		dataType: int64
+		formatString: 0
+		lineageTag: ce2d7dd4-11dc-5bb3-a3d0-f95b96ede420
+		summarizeBy: none
+		sourceColumn: SectionNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: 41b69d98-2835-5ed6-a51c-e838ba0246b1
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column DecisionOwnerID
+		dataType: string
+		lineageTag: 7725e430-0b3d-536f-84ce-5d5e29980059
+		summarizeBy: none
+		sourceColumn: DecisionOwnerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DecisionDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 69abd603-5ce3-5d70-90a4-93f3a8543575
+		summarizeBy: none
+		sourceColumn: DecisionDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column RelatedActionID
+		dataType: string
+		lineageTag: e82f743d-43b0-560e-ae83-38f79cedb191
+		summarizeBy: none
+		sourceColumn: RelatedActionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: 4d3a6fcc-7f66-5219-9258-2be03ec35781
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: 50065cfa-a3da-583f-a270-a9aefcf8208f
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: ea1ddc9a-6972-5df7-8226-2dd81f8e3f34
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: 2a5a8cc6-9584-52b1-ab33-2f2ca112146c
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 78df98b3-39da-5960-9d43-1bf8ff21ab28
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 70f162a8-9247-5c7c-a74f-465f9d30410d
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Decisions = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblDecisions"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"DecisionID", "text"}, {"MeetingID", "text"}, {"SectionNo", "int"}, {"Description", "text"},
+				                 {"DecisionOwnerID", "text"}, {"DecisionDate", "date"}, {"RelatedActionID", "text"}},
+				        Required = {"DecisionID", "MeetingID", "SectionNo", "Description", "DecisionDate"},
+				        Allowed = {{"MeetingID", Meetings[MeetingID]}, {"SectionNo", Agenda[SectionNo]},
+				                   {"DecisionOwnerID", Employees[EmployeeID]}},
+				        Key = {"DecisionID"}
+				    ])
+				in
+				    Validated
+
+	annotation PBI_ResultType = Table

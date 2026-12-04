@@ -1,0 +1,174 @@
+/// WORAgendaItems: the eight sections. Start/end times are calculated from Settings[MeetingStartTime] + cumulative DurationMin, so slots always match durations.
+table Agenda
+	lineageTag: add25c82-a92d-5908-bc7b-405b523e865e
+
+	column SectionNo
+		dataType: int64
+		formatString: 0
+		lineageTag: e9666549-17c5-5e47-bdf7-99b8d6d1290c
+		summarizeBy: none
+		sourceColumn: SectionNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column SectionName
+		dataType: string
+		lineageTag: 31967ec4-a8ea-5a47-a373-fa6d26170b3d
+		summarizeBy: none
+		sourceColumn: SectionName
+
+		annotation SummarizationSetBy = Automatic
+
+	column SectionNameEN
+		dataType: string
+		lineageTag: d74682a5-0dd2-58bd-8178-d9ddcbccf5fe
+		summarizeBy: none
+		sourceColumn: SectionNameEN
+
+		annotation SummarizationSetBy = Automatic
+
+	column DurationMin
+		dataType: double
+		lineageTag: b0f95d72-5db2-541d-8c54-2534d1757550
+		summarizeBy: none
+		sourceColumn: DurationMin
+
+		annotation SummarizationSetBy = Automatic
+
+	column Purpose
+		dataType: string
+		lineageTag: 31d6c434-9f07-59a6-ae20-6d2fe28d0005
+		summarizeBy: none
+		sourceColumn: Purpose
+
+		annotation SummarizationSetBy = Automatic
+
+	column ReportPage
+		dataType: string
+		lineageTag: 986fa1ee-a2e2-5d15-b85b-1cb599db4f9a
+		summarizeBy: none
+		sourceColumn: ReportPage
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: 210f4210-11a4-5cca-b562-0a31af343d36
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: a427ad5f-a603-5fc9-ae24-093d3aa821fd
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: b92cba6f-bae6-54e2-864e-14dd64a031d1
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: 8b8bae37-1376-56c4-9529-67fe2313af9b
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 2151242e-80f0-5ebc-9324-df826ba0e602
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: c13d746d-8aff-5310-89a0-457919aec321
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	column StartOffsetMin
+		dataType: double
+		lineageTag: ce04f23d-14e7-5666-bc81-30e02987b673
+		summarizeBy: none
+		sourceColumn: StartOffsetMin
+
+		annotation SummarizationSetBy = Automatic
+
+	column StartTime
+		dataType: dateTime
+		formatString: hh:nn
+		lineageTag: 4e23f75d-08d5-5410-b54d-6ed08e2a5f2a
+		summarizeBy: none
+		sourceColumn: StartTime
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column EndTime
+		dataType: dateTime
+		formatString: hh:nn
+		lineageTag: b0d81f89-4e46-5ff1-84a2-b570c5d0c33e
+		summarizeBy: none
+		sourceColumn: EndTime
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Time
+
+	column Slot
+		dataType: string
+		lineageTag: 4ef79fa8-4822-578f-a9d1-ba1e4b64cdf7
+		summarizeBy: none
+		sourceColumn: Slot
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Agenda = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblAgenda"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"SectionNo", "int"}, {"SectionName", "text"}, {"SectionNameEN", "text"},
+				                 {"DurationMin", "number"}, {"Purpose", "text"}, {"ReportPage", "text"}},
+				        Required = {"SectionNo", "SectionName", "DurationMin"},
+				        Key = {"SectionNo"}
+				    ]),
+				    Sorted = Table.Buffer(Table.Sort(Validated, {{"SectionNo", Order.Ascending}})),
+				    StartSetting = fnSetting("MeetingStartTime"),
+				    StartTime = try Time.From(StartSetting) otherwise null,
+				    WithOffset = Table.AddColumn(Sorted, "StartOffsetMin", (r) =>
+				        List.Sum(List.Select(Table.SelectRows(Sorted, each r[SectionNo] <> null and [SectionNo] <> null and [SectionNo] < r[SectionNo])[DurationMin], each _ <> null)) ?? 0,
+				        type number),
+				    WithStart = Table.AddColumn(WithOffset, "StartTime", each
+				        if StartTime = null then null else StartTime + #duration(0, 0, [StartOffsetMin], 0), type nullable time),
+				    WithEnd = Table.AddColumn(WithStart, "EndTime", each
+				        if [StartTime] = null or [DurationMin] = null then null else [StartTime] + #duration(0, 0, [DurationMin], 0),
+				        type nullable time),
+				    WithSlot = Table.AddColumn(WithEnd, "Slot", each
+				        if [StartTime] = null or [EndTime] = null then null
+				        else Time.ToText([StartTime], "HH:mm") & "–" & Time.ToText([EndTime], "HH:mm"), type nullable text)
+				in
+				    WithSlot
+
+	annotation PBI_ResultType = Table

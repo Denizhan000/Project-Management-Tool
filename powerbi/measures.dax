@@ -98,7 +98,7 @@ Action Is Overdue =
 VAR AsOf = [As Of Date]
 RETURN
     IF (
-        HASONEVALUE ( Actions[ActionID] ),
+        HASONEVALUE ( Actions[ActionID] ) && NOT ISBLANK ( SELECTEDVALUE ( Actions[ActionID] ) ),
         VAR due = SELECTEDVALUE ( Actions[CurrentDueDate] )
         VAR done = SELECTEDVALUE ( Actions[CompletionDate] )
         RETURN IF ( due < AsOf && ( ISBLANK ( done ) || done > AsOf ), 1, 0 )
@@ -189,3 +189,90 @@ Validation Issues = COUNTROWS ( ValidationIssues ) + 0
 
 Data Quality Status =
 IF ( [Validation Issues] = 0, "Data OK", [Validation Issues] & " data issue(s) – see Data Quality page" )
+
+// =====================================================================================
+// Engineering KPIs (stage 5)
+// KPI status, thresholds in force, previous-week value and trend are decided in Power Query
+// (KPIActuals), the only place for those rules. These measures only read them for the
+// KPI week of the selected meeting (Meetings[KPIWeekStart]).
+// KPIActuals has no relationship to Meetings; KPIActuals[KPICode] -> KPIs[KPICode] is active.
+// =====================================================================================
+
+KPI Week =
+VAR w = MAX ( Meetings[KPIWeekStart] )
+RETURN IF ( ISBLANK ( w ), CALCULATE ( MAX ( KPIActuals[WeekStart] ), REMOVEFILTERS () ), w )
+
+KPI Week Label = "KPI week starting " & FORMAT ( [KPI Week], "dd mmm yyyy" )
+
+KPI Actual =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( KPIActuals[ActualValue] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+
+KPI Previous Week =
+VAR w = [KPI Week] - 7
+RETURN CALCULATE ( MAX ( KPIActuals[ActualValue] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+
+KPI Change =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( KPIActuals[ChangeVsPreviousWeek] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+
+KPI Trend =
+VAR w = [KPI Week]
+RETURN CALCULATE ( SELECTEDVALUE ( KPIActuals[Trend] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+
+KPI Target =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( KPIActuals[Target] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+
+KPI Warning Threshold =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( KPIActuals[WarningThreshold] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+
+KPI Critical Threshold =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( KPIActuals[CriticalThreshold] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+
+KPI Status =
+VAR w = [KPI Week]
+VAR s = CALCULATE ( SELECTEDVALUE ( KPIActuals[PerformanceStatus] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+RETURN IF ( HASONEVALUE ( KPIs[KPICode] ), IF ( ISBLANK ( s ), "No data", s ) )
+
+// Colour for conditional formatting (Format > Cell elements > Background > Field value)
+KPI Status Color =
+SWITCH ( [KPI Status], "Critical", "#C0392B", "Warning", "#E0A800", "On track", "#2E8B57", "#9E9E9E" )
+
+KPIs Critical =
+VAR w = [KPI Week]
+RETURN CALCULATE ( COUNTROWS ( KPIActuals ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE (), KPIActuals[PerformanceStatus] = "Critical" ) + 0
+
+KPIs Warning =
+VAR w = [KPI Week]
+RETURN CALCULATE ( COUNTROWS ( KPIActuals ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE (), KPIActuals[PerformanceStatus] = "Warning" ) + 0
+
+KPIs On Track =
+VAR w = [KPI Week]
+RETURN CALCULATE ( COUNTROWS ( KPIActuals ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE (), KPIActuals[PerformanceStatus] = "On track" ) + 0
+
+// Active KPIs that should have a typed value for the KPI week but do not
+KPIs Missing Data =
+VAR w = [KPI Week]
+RETURN
+    COUNTROWS (
+        FILTER (
+            KPIs,
+            KPIs[Status] = "Active" && KPIs[IsEnteredWeekly]
+                && ISBLANK ( CALCULATE ( MAX ( KPIActuals[ActualValue] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () ) )
+        )
+    ) + 0
+
+// For trend charts with KPIActuals[WeekStart] on the axis: values up to the KPI week only
+KPI Value To Date =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( KPIActuals[ActualValue] ), KEEPFILTERS ( KPIActuals[WeekStart] <= w ), KPIActuals[IsValid] = TRUE () )
+
+KPI Target To Date =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( KPIActuals[Target] ), KEEPFILTERS ( KPIActuals[WeekStart] <= w ), KPIActuals[IsValid] = TRUE () )
+
+// ENG-X3: calculated from the shared action tracker (same rule as Overdue Actions)
+Overdue Engineering Actions = CALCULATE ( [Overdue Actions], Actions[SourceModule] = "Engineering" )

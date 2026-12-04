@@ -1,0 +1,264 @@
+/// KPIActuals: one measured value per KPI per week (append-only history). Adds, per row: the thresholds in force that week, the previous week's value, the change, and the performance status. This query is the ONLY place where KPI status is decided: Information only           -> "Info" no thresholds in force     -> "No threshold" worse than CriticalThreshold -> "Critical" worse than WarningThreshold  -> "Warning" otherwise                  -> "On track" "Worse" means lower for "Higher is better" and higher for "Lower is better". TargetMet shows separately whether the Target itself was reached.
+table KPIActuals
+	lineageTag: 6f279d29-647b-5a81-a8a0-eb5c14ea61f3
+
+	column KPICode
+		dataType: string
+		lineageTag: 8442b191-7f28-5642-a63e-93d8122a8f44
+		summarizeBy: none
+		sourceColumn: KPICode
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekStart
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 0c2274a5-c7c0-55c7-a492-cd2e191abfef
+		summarizeBy: none
+		sourceColumn: WeekStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ActualValue
+		dataType: double
+		lineageTag: c6236f18-48de-50ed-8af8-214d57bc4c5e
+		summarizeBy: none
+		sourceColumn: ActualValue
+
+		annotation SummarizationSetBy = Automatic
+
+	column Comment
+		dataType: string
+		lineageTag: 14c3d979-1091-5d01-8362-418bbc9e83b0
+		summarizeBy: none
+		sourceColumn: Comment
+
+		annotation SummarizationSetBy = Automatic
+
+	column EnteredBy
+		dataType: string
+		lineageTag: 80130a1d-b188-52f2-a784-a038d02912f2
+		summarizeBy: none
+		sourceColumn: EnteredBy
+
+		annotation SummarizationSetBy = Automatic
+
+	column EnteredOn
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 1a1a0bd6-35d4-5693-ab71-de7a1b078b56
+		summarizeBy: none
+		sourceColumn: EnteredOn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: 81afa7e6-0cae-52ab-a4c6-737d63b5a3f5
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: d1649d30-dcb7-5246-934f-2d9d0d6f0fb7
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: 47a42fc8-cb87-5caf-8668-4da9a788049a
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: daafd5a4-ae84-5286-9268-db3b72f1d15a
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 765ddf3a-e963-5fef-b682-88d21fa04a75
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 902de5bd-4c7e-51a9-a8f3-ce7228d61264
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	column Direction
+		dataType: string
+		lineageTag: 12c11c64-ecca-5e3b-93fd-326146cb9198
+		summarizeBy: none
+		sourceColumn: Direction
+
+		annotation SummarizationSetBy = Automatic
+
+	column Target
+		dataType: double
+		lineageTag: 47020b83-de6e-5a68-912f-2ed448a14355
+		summarizeBy: none
+		sourceColumn: Target
+
+		annotation SummarizationSetBy = Automatic
+
+	column WarningThreshold
+		dataType: double
+		lineageTag: 9b816c2c-1b34-54a3-8343-e90546f74b36
+		summarizeBy: none
+		sourceColumn: WarningThreshold
+
+		annotation SummarizationSetBy = Automatic
+
+	column CriticalThreshold
+		dataType: double
+		lineageTag: 4e20439b-8350-57ed-bac6-9f33d9039af0
+		summarizeBy: none
+		sourceColumn: CriticalThreshold
+
+		annotation SummarizationSetBy = Automatic
+
+	column ThresholdEffectiveFrom
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: d5c1eda1-3db7-50d8-a594-bfbfeac9ec64
+		summarizeBy: none
+		sourceColumn: ThresholdEffectiveFrom
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PreviousWeekValue
+		dataType: double
+		lineageTag: 6de464c3-8bf3-5e6f-805b-3ecb5f223391
+		summarizeBy: none
+		sourceColumn: PreviousWeekValue
+
+		annotation SummarizationSetBy = Automatic
+
+	column ChangeVsPreviousWeek
+		dataType: double
+		lineageTag: f765de3f-6573-5700-9023-a8d0a40be540
+		summarizeBy: none
+		sourceColumn: ChangeVsPreviousWeek
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trend
+		dataType: string
+		lineageTag: ff039a14-5c05-5c56-828f-3d2e56eb9da0
+		summarizeBy: none
+		sourceColumn: Trend
+
+		annotation SummarizationSetBy = Automatic
+
+	column PerformanceStatus
+		dataType: string
+		lineageTag: f8030e29-61cd-59f3-b4e5-0e9b1e8f87ef
+		summarizeBy: none
+		sourceColumn: PerformanceStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	column TargetMet
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 88151083-5ea3-55f8-ac4a-951f2eac5061
+		summarizeBy: none
+		sourceColumn: TargetMet
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPIActuals = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblKPIActuals"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"KPICode", "text"}, {"WeekStart", "date"}, {"ActualValue", "number"}, {"Comment", "text"},
+				                 {"EnteredBy", "text"}, {"EnteredOn", "date"}},
+				        Required = {"KPICode", "WeekStart", "ActualValue"},
+				        Allowed = {{"KPICode", KPIs[KPICode]}, {"EnteredBy", Employees[EmployeeID]}},
+				        Key = {"KPICode", "WeekStart"}
+				    ]),
+				    RuleMonday = fnAddIssue(Validated, each [WeekStart] <> null and Date.DayOfWeek([WeekStart], Day.Monday) <> 0,
+				        "WeekStart must be a Monday"),
+				    RuleRetired = fnAddIssue(RuleMonday, each List.Contains(
+				            Table.SelectRows(KPIs, (k) => k[Status] = "Retired")[KPICode], [KPICode]),
+				        "KPI is Retired; no new values expected"),
+
+				    // Lookups use valid rows only, so a broken row never changes another row's result
+				    Defs = Table.Buffer(Table.SelectColumns(KPIs, {"KPICode", "Direction"})),
+				    Thr = Table.Buffer(Table.SelectRows(KPIThresholds, each [IsValid])),
+				    Prev = Table.Buffer(Table.SelectColumns(Table.SelectRows(RuleRetired, each [IsValid]), {"KPICode", "WeekStart", "ActualValue"})),
+
+				    WithDirection = Table.AddColumn(RuleRetired, "Direction", (r) =>
+				        let m = Table.SelectRows(Defs, each [KPICode] = r[KPICode]) in
+				        if Table.IsEmpty(m) then null else m{0}[Direction], type nullable text),
+				    WithThreshold = Table.AddColumn(WithDirection, "__thr", (r) =>
+				        let
+				            m = Table.SelectRows(Thr, each [KPICode] = r[KPICode] and r[WeekStart] <> null and [EffectiveFrom] <= r[WeekStart]),
+				            latest = if Table.IsEmpty(m) then null else Table.Max(m, "EffectiveFrom")
+				        in
+				            latest),
+				    Expanded = Table.AddColumn(
+				        Table.AddColumn(
+				            Table.AddColumn(
+				                Table.AddColumn(WithThreshold, "Target", each if [__thr] = null then null else [__thr][Target], type nullable number),
+				                "WarningThreshold", each if [__thr] = null then null else [__thr][WarningThreshold], type nullable number),
+				            "CriticalThreshold", each if [__thr] = null then null else [__thr][CriticalThreshold], type nullable number),
+				        "ThresholdEffectiveFrom", each if [__thr] = null then null else [__thr][EffectiveFrom], type nullable date),
+				    NoThr = Table.RemoveColumns(Expanded, {"__thr"}),
+
+				    WithPrevious = Table.AddColumn(NoThr, "PreviousWeekValue", (r) =>
+				        let m = Table.SelectRows(Prev, each [KPICode] = r[KPICode] and r[WeekStart] <> null and [WeekStart] = Date.AddDays(r[WeekStart], -7))
+				        in if Table.IsEmpty(m) then null else m{0}[ActualValue], type nullable number),
+				    WithChange = Table.AddColumn(WithPrevious, "ChangeVsPreviousWeek", each
+				        if [ActualValue] = null or [PreviousWeekValue] = null then null else [ActualValue] - [PreviousWeekValue], type nullable number),
+				    WithTrend = Table.AddColumn(WithChange, "Trend", each
+				        if [ChangeVsPreviousWeek] = null then "No previous week"
+				        else if [ChangeVsPreviousWeek] = 0 then "No change"
+				        else if [Direction] = "Higher is better" then (if [ChangeVsPreviousWeek] > 0 then "Improving" else "Worsening")
+				        else if [Direction] = "Lower is better" then (if [ChangeVsPreviousWeek] < 0 then "Improving" else "Worsening")
+				        else "Changed", type text),
+
+				    Worse = (dir, a, b) => if dir = "Higher is better" then a < b else if dir = "Lower is better" then a > b else false,
+				    WithStatus = Table.AddColumn(WithTrend, "PerformanceStatus", each
+				        if [ActualValue] = null then "No data"
+				        else if [Direction] = "Information only" then "Info"
+				        else if [Target] = null then "No threshold"
+				        else if [CriticalThreshold] <> null and Worse([Direction], [ActualValue], [CriticalThreshold]) then "Critical"
+				        else if [WarningThreshold] <> null and Worse([Direction], [ActualValue], [WarningThreshold]) then "Warning"
+				        else "On track", type text),
+				    WithTargetMet = Table.AddColumn(WithStatus, "TargetMet", each
+				        if [ActualValue] = null or [Target] = null or [Direction] = "Information only" then null
+				        else not Worse([Direction], [ActualValue], [Target]), type nullable logical)
+				in
+				    WithTargetMet
+
+	annotation PBI_ResultType = Table

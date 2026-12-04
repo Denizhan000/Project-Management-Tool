@@ -1,0 +1,125 @@
+/// RecognitionLog
+table Recognition
+	lineageTag: d808d85b-b4b1-5420-8e1b-124cbcdb081b
+
+	column RecognitionID
+		dataType: string
+		lineageTag: 040b7e28-8d17-5c14-8aab-3c89ebaf9413
+		summarizeBy: none
+		sourceColumn: RecognitionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column RecognitionDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: e8dfb008-8dd6-539d-965d-5c363ced3b4a
+		summarizeBy: none
+		sourceColumn: RecognitionDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PersonOrTeam
+		dataType: string
+		lineageTag: bf75ae64-b0b1-52ec-8a63-dabb2f47b684
+		summarizeBy: none
+		sourceColumn: PersonOrTeam
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentID
+		dataType: string
+		lineageTag: 2e072633-d1c2-5603-9ae3-00aca1f3d562
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: 249c8b2c-7592-5f80-aca2-cba6e645388c
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column MeetingID
+		dataType: string
+		lineageTag: 94b34902-236f-5bc8-ac5f-b8336e7e3e37
+		summarizeBy: none
+		sourceColumn: MeetingID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: d4eed37c-ea62-594f-b26f-dc5719b3ce86
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: e8c1f501-0eb4-5ee2-aeb3-bdcc5314913e
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: cf1d5f44-d0c4-5975-b2a7-66cb950aff5b
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: 0949f335-5d3a-5457-888f-ae52949ae2ee
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 90f5775f-2848-59f3-b559-5fff41de9f5b
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 90e321ee-6f5d-508a-8a15-343013e38fab
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Recognition = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblRecognition"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"RecognitionID", "text"}, {"RecognitionDate", "date"}, {"PersonOrTeam", "text"},
+				                 {"DepartmentID", "text"}, {"Description", "text"}, {"MeetingID", "text"}},
+				        Required = {"RecognitionID", "RecognitionDate", "PersonOrTeam", "Description", "MeetingID"},
+				        Allowed = {{"MeetingID", Meetings[MeetingID]}, {"DepartmentID", Departments[DepartmentID]}},
+				        Key = {"RecognitionID"}
+				    ])
+				in
+				    Validated
+
+	annotation PBI_ResultType = Table

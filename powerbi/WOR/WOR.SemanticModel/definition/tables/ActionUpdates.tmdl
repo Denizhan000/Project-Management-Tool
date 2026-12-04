@@ -1,0 +1,133 @@
+/// ActionUpdates: append-only log of status and due-date changes.
+table ActionUpdates
+	lineageTag: 93479de3-ced0-5eb4-82e3-9808f905da46
+
+	column UpdateDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: fb8d75ee-b3a7-5e81-b666-dbe3bb75a45c
+		summarizeBy: none
+		sourceColumn: UpdateDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ActionID
+		dataType: string
+		lineageTag: 47594184-c8cd-51d3-a40e-0f54856c32f0
+		summarizeBy: none
+		sourceColumn: ActionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column FieldChanged
+		dataType: string
+		lineageTag: a5ab0ee7-1c01-510d-a862-4990ba2cb7cd
+		summarizeBy: none
+		sourceColumn: FieldChanged
+
+		annotation SummarizationSetBy = Automatic
+
+	column OldValue
+		dataType: string
+		lineageTag: 687acf28-37e2-53d6-ade1-be2ac8aa3006
+		summarizeBy: none
+		sourceColumn: OldValue
+
+		annotation SummarizationSetBy = Automatic
+
+	column NewValue
+		dataType: string
+		lineageTag: 30895b31-0dec-5c58-9f60-7201c73f48b0
+		summarizeBy: none
+		sourceColumn: NewValue
+
+		annotation SummarizationSetBy = Automatic
+
+	column MeetingID
+		dataType: string
+		lineageTag: b25c27e5-52a0-5b16-997d-c29d790ddafe
+		summarizeBy: none
+		sourceColumn: MeetingID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Comment
+		dataType: string
+		lineageTag: bca3638b-a72a-540d-ac11-ddba3a6bdd93
+		summarizeBy: none
+		sourceColumn: Comment
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: e2452c18-fdd9-5e43-9fa9-2b218df5dba2
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: ca3db434-3a14-519e-b110-93886797d7e1
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: 2cc6fc11-443f-562c-9a7f-19a72975e9e3
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: 558d6610-57b1-5ffe-ad8e-1f77dadcd559
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: cd73a1d6-36df-5f26-bf68-3b6b9a3b595f
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 3975a501-47fd-5b63-aafc-e53ca225861f
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ActionUpdates = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblActionUpdates"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"UpdateDate", "date"}, {"ActionID", "text"}, {"FieldChanged", "text"}, {"OldValue", "text"},
+				                 {"NewValue", "text"}, {"MeetingID", "text"}, {"Comment", "text"}},
+				        Required = {"UpdateDate", "ActionID", "FieldChanged", "NewValue"},
+				        Allowed = {{"ActionID", Actions[ActionID]}, {"FieldChanged", fnListValues("ActionUpdateField")},
+				                   {"MeetingID", Meetings[MeetingID]}}
+				    ])
+				in
+				    Validated
+
+	annotation PBI_ResultType = Table

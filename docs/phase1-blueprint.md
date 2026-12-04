@@ -284,10 +284,10 @@ Each stage ends with a review by you before the next starts (spec section 12).
 | 4a | `WOR_Register.xlsx` template (meetings, actions, action updates, escalations, priorities, decisions, recognition, feedback, agenda, departments, employees, lists). KPI tables move to stage 5. | Q6, Q7 | **Built, for review** (docs/register-and-powerquery.md) |
 | 4b | Power Query: shared functions (load table, add source/timestamp columns, validation, import log) + register queries + first DAX measures (actions, escalations, priorities) | Blueprint approval | **Built and tested in Power BI Desktop with test data (2026-12-04); for review** |
 | 4c | Power Query: SHE and Purchasing ingestion + validation | Stage 3 | Blocked |
-| 5 | KPI model: KPIActuals ingestion, thresholds, DAX measures, previous-week and trend | Stage 2 | Blocked |
+| 5 | KPI model: KPIActuals ingestion, thresholds, DAX measures, previous-week and trend | Stage 2 | **Built as a configurable model and tested with test data (2026-12-04)**. Final KPIs, owners and targets still need stage 2. See docs/kpi-model-and-report.md |
 | 6 | Action Management: register ingestion, overdue logic, links to SHE/Purchasing records, no-duplicate rule | 4a, 4c | – |
 | 7 | WOR management: meetings, agenda, escalations history, three priorities, recognition, feedback, decisions | 4a | – |
-| 8 | Power BI report, six pages + data quality page | 5–7 | – |
+| 8 | Power BI report, six pages + data quality page | 5–7 | **First version built and tested with test data (2026-12-04)**. SHE and Purchasing pages are placeholders until 4c. |
 | 9 | Test and validation against spec section 10 step 9 and the 15 acceptance criteria; operating and maintenance guide | 8 | – |
 
 Testing approach **[Proposal]**: a small anonymised test copy of each source with known expected counts; documented test cases per acceptance criterion; reconciliation checks (row counts and totals in Power BI vs. the source workbook) shown on the Data Quality page.

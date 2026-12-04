@@ -1,0 +1,64 @@
+/// ValidationIssues: every flagged row and every rule-level problem, for the Data Quality page. When SHE and Purchasing queries are added (stage 4c), append them to the list below.
+table ValidationIssues
+	lineageTag: f9ac24c4-75b3-5669-a332-bda8fc19123f
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: 18652166-cdf0-519e-8319-10b2e8f36da8
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: ab1d7876-580a-560e-8c51-3aa3792852a6
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: fbc19acd-5d6b-5b83-acf0-4e4c58ed5497
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: e4f7c03b-af31-5443-ac18-b6d691a310b2
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column Severity
+		dataType: string
+		lineageTag: e797a310-9ade-5901-b781-c0ac05a8a534
+		summarizeBy: none
+		sourceColumn: Severity
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ValidationIssues = m
+		mode: import
+		source =
+				let
+				    RowIssues = List.Transform(
+				        {Lists, Departments, Employees, Meetings, Agenda, Actions, ActionUpdates, Escalations,
+				         Priorities, Decisions, Recognition, Feedback, KPIs, KPIThresholds, KPIActuals},
+				        fnIssues
+				    ),
+				    Combined = Table.Combine(RowIssues & {chk_Agenda, chk_Priorities, chk_KPIs}),
+				    Typed = Table.TransformColumnTypes(Combined, {
+				        {"SourceFile", type text}, {"SourceTable", type text}, {"SourceRow", Int64.Type},
+				        {"Issues", type text}, {"Severity", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

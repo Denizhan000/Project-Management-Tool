@@ -1,0 +1,297 @@
+table _Measures
+	lineageTag: ff70e66d-6390-542b-ad98-06806db50b62
+
+	measure 'As Of Date' =
+			VAR d = MAX ( Meetings[MeetingDate] )
+			RETURN IF ( ISBLANK ( d ), TODAY (), d )
+		lineageTag: bbaad459-7600-5bf5-b984-3a0e615ed529
+
+	measure 'Week Start' =
+			VAR d = [As Of Date]
+			RETURN d - WEEKDAY ( d, 2 ) + 1
+		lineageTag: 78680ee6-72f4-5785-982f-49c839ed2408
+
+	measure 'Week End' = [Week Start] + 6
+		lineageTag: 3b5737b1-bb7f-502f-b1ac-2abf821e3e0a
+
+	measure 'Meeting Label' =
+			VAR m = SELECTEDVALUE ( Meetings[MeetingID] )
+			RETURN IF ( ISBLANK ( m ), "Latest meeting", m ) & " · " & FORMAT ( [As Of Date], "dd mmm yyyy" )
+		lineageTag: 0547021e-6b4a-5383-a489-35a7e732b2ac
+
+	measure 'Open Actions' =
+			VAR AsOf = [As Of Date]
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Actions,
+			            Actions[CreatedDate] <= AsOf
+			                && ( ISBLANK ( Actions[CompletionDate] ) || Actions[CompletionDate] > AsOf )
+			        )
+			    ) + 0
+		lineageTag: 576db6fe-d545-5027-8b8e-1bea85a7f6fc
+
+	measure 'Overdue Actions' =
+			VAR AsOf = [As Of Date]
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Actions,
+			            Actions[CreatedDate] <= AsOf
+			                && ( ISBLANK ( Actions[CompletionDate] ) || Actions[CompletionDate] > AsOf )
+			                && Actions[CurrentDueDate] < AsOf
+			        )
+			    ) + 0
+		lineageTag: 9930a905-f737-5c84-81ed-fbe239584027
+
+	measure 'Actions Due This Week' =
+			VAR AsOf = [As Of Date]
+			VAR WS = [Week Start]
+			VAR WE = [Week End]
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Actions,
+			            Actions[CreatedDate] <= AsOf
+			                && ( ISBLANK ( Actions[CompletionDate] ) || Actions[CompletionDate] > AsOf )
+			                && Actions[CurrentDueDate] >= WS
+			                && Actions[CurrentDueDate] <= WE
+			        )
+			    ) + 0
+		lineageTag: 74e58655-4482-5fe1-ba65-fe60667f78fc
+
+	measure 'Actions Overdue From Previous Weeks' =
+			VAR AsOf = [As Of Date]
+			VAR WS = [Week Start]
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Actions,
+			            Actions[CreatedDate] <= AsOf
+			                && ( ISBLANK ( Actions[CompletionDate] ) || Actions[CompletionDate] > AsOf )
+			                && Actions[CurrentDueDate] < WS
+			        )
+			    ) + 0
+		lineageTag: d84091b3-78f6-5ee0-8cab-4c23aa9b95e1
+
+	measure 'Actions Completed This Week' =
+			VAR WS = [Week Start]
+			VAR WE = [Week End]
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            Actions,
+			            NOT ISBLANK ( Actions[CompletionDate] )
+			                && Actions[CompletionDate] >= WS
+			                && Actions[CompletionDate] <= WE
+			        )
+			    ) + 0
+		lineageTag: ad7eb4d6-d3e5-5417-9fc8-4d90b7c908fc
+
+	measure 'Actions With Changed Due Date' = CALCULATE ( COUNTROWS ( Actions ), Actions[DueDateChanged] = TRUE () ) + 0
+		lineageTag: 38fa83bc-ff82-5bd8-800e-a56b363558c7
+
+	measure 'Action Is Overdue' =
+			VAR AsOf = [As Of Date]
+			RETURN
+			    IF (
+			        HASONEVALUE ( Actions[ActionID] ) && NOT ISBLANK ( SELECTEDVALUE ( Actions[ActionID] ) ),
+			        VAR due = SELECTEDVALUE ( Actions[CurrentDueDate] )
+			        VAR done = SELECTEDVALUE ( Actions[CompletionDate] )
+			        RETURN IF ( due < AsOf && ( ISBLANK ( done ) || done > AsOf ), 1, 0 )
+			    )
+		lineageTag: 5c2af152-1b72-594f-9944-384122ea2f54
+
+	measure 'Escalations Still Open' =
+			VAR AsOf = [As Of Date]
+			VAR LastEvents =
+			    ADDCOLUMNS (
+			        VALUES ( Escalations[EscalationID] ),
+			        "@last", CALCULATE ( MAX ( Escalations[EventDate] ), Escalations[EventDate] <= AsOf )
+			    )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            LastEvents,
+			            VAR l = [@last]
+			            RETURN
+			                NOT ISBLANK ( l )
+			                    && CALCULATE ( SELECTEDVALUE ( Escalations[IsClosed] ), Escalations[EventDate] = l ) = FALSE ()
+			        )
+			    ) + 0
+		lineageTag: 0d02bbde-bd2a-5967-a368-0230251924dc
+
+	measure 'Escalations Awaiting Decision' =
+			VAR AsOf = [As Of Date]
+			VAR LastEvents =
+			    ADDCOLUMNS (
+			        VALUES ( Escalations[EscalationID] ),
+			        "@last", CALCULATE ( MAX ( Escalations[EventDate] ), Escalations[EventDate] <= AsOf )
+			    )
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            LastEvents,
+			            VAR l = [@last]
+			            RETURN
+			                NOT ISBLANK ( l )
+			                    && CALCULATE ( SELECTEDVALUE ( Escalations[Status] ), Escalations[EventDate] = l ) = "Awaiting Decision"
+			        )
+			    ) + 0
+		lineageTag: 253b421f-94b5-5f61-a04e-0f4370662550
+
+	measure 'Escalations New This Week' =
+			VAR WS = [Week Start]
+			VAR WE = [Week End]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( Escalations[EscalationID] ),
+			        Escalations[EscalationDate] >= WS,
+			        Escalations[EscalationDate] <= WE
+			    ) + 0
+		lineageTag: 8c029e94-1f15-5d77-ac7c-1ce0579a35e7
+
+	measure 'Escalations De-escalated This Week' =
+			VAR WS = [Week Start]
+			VAR WE = [Week End]
+			RETURN
+			    CALCULATE (
+			        DISTINCTCOUNT ( Escalations[EscalationID] ),
+			        Escalations[DeEscalationDate] >= WS,
+			        Escalations[DeEscalationDate] <= WE
+			    ) + 0
+		lineageTag: be8fa714-e1b8-565c-98ac-bbf02b1454d3
+
+	measure 'Priorities Recorded' = COUNTROWS ( Priorities ) + 0
+		lineageTag: d3ab8b2f-5880-5392-8e80-3c15891b66a7
+
+	measure 'Priorities Check' =
+			IF ( HASONEVALUE ( Meetings[MeetingID] ),
+			    IF ( [Priorities Recorded] = 3, "3 priorities recorded", "Needs exactly 3 priorities (" & [Priorities Recorded] & " recorded)" )
+			)
+		lineageTag: 69a224d9-c7f5-5c6b-bf85-fac25d2a66d8
+
+	measure 'Previous Meeting Priorities Open' =
+			VAR prev = SELECTEDVALUE ( Meetings[PreviousMeetingID] )
+			RETURN
+			    IF ( NOT ISBLANK ( prev ),
+			        CALCULATE ( COUNTROWS ( Priorities ), REMOVEFILTERS ( Meetings ), Priorities[MeetingID] = prev, Priorities[IsClosed] = FALSE () ) + 0
+			    )
+		lineageTag: 217df327-dd68-5a1f-8a6a-61fbbef689dc
+
+	measure 'Previous Meeting Priorities Completed' =
+			VAR prev = SELECTEDVALUE ( Meetings[PreviousMeetingID] )
+			RETURN
+			    IF ( NOT ISBLANK ( prev ),
+			        CALCULATE ( COUNTROWS ( Priorities ), REMOVEFILTERS ( Meetings ), Priorities[MeetingID] = prev, Priorities[IsClosed] = TRUE () ) + 0
+			    )
+		lineageTag: 507386e5-e419-5b21-ab04-96301a1b21f4
+
+	measure 'Validation Issues' = COUNTROWS ( ValidationIssues ) + 0
+		lineageTag: 1ed24f9f-2b70-555c-800f-bef279d32e11
+
+	measure 'Data Quality Status' = IF ( [Validation Issues] = 0, "Data OK", [Validation Issues] & " data issue(s) – see Data Quality page" )
+		lineageTag: d7e081e3-8568-5c43-9a76-2491a4943267
+
+	measure 'KPI Week' =
+			VAR w = MAX ( Meetings[KPIWeekStart] )
+			RETURN IF ( ISBLANK ( w ), CALCULATE ( MAX ( KPIActuals[WeekStart] ), REMOVEFILTERS () ), w )
+		lineageTag: af73d71e-3355-541b-9ff1-cb25d9f99a8f
+
+	measure 'KPI Week Label' = "KPI week starting " & FORMAT ( [KPI Week], "dd mmm yyyy" )
+		lineageTag: f5308454-8ac5-56c5-a4ef-3ebfdef54c9e
+
+	measure 'KPI Actual' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( KPIActuals[ActualValue] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+		lineageTag: fe770626-d4ad-54c2-973d-658cf3110107
+
+	measure 'KPI Previous Week' =
+			VAR w = [KPI Week] - 7
+			RETURN CALCULATE ( MAX ( KPIActuals[ActualValue] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+		lineageTag: a6c01400-4a38-58db-b8e4-d1c570d2ad3c
+
+	measure 'KPI Change' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( KPIActuals[ChangeVsPreviousWeek] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+		lineageTag: 318fae1a-e0b2-5e7e-a2c2-e29245660127
+
+	measure 'KPI Trend' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( SELECTEDVALUE ( KPIActuals[Trend] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+		lineageTag: 151536ea-5636-5d94-ad4d-97c00d92351f
+
+	measure 'KPI Target' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( KPIActuals[Target] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+		lineageTag: 186c8fdf-c0d5-51f3-baa1-03f20a7864b1
+
+	measure 'KPI Warning Threshold' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( KPIActuals[WarningThreshold] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+		lineageTag: 09feabcf-9ed2-5a16-a9b2-b1bec8d9c3d7
+
+	measure 'KPI Critical Threshold' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( KPIActuals[CriticalThreshold] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+		lineageTag: 28ab35b0-aa44-5fba-9b3d-55b27da70871
+
+	measure 'KPI Status' =
+			VAR w = [KPI Week]
+			VAR s = CALCULATE ( SELECTEDVALUE ( KPIActuals[PerformanceStatus] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () )
+			RETURN IF ( HASONEVALUE ( KPIs[KPICode] ), IF ( ISBLANK ( s ), "No data", s ) )
+		lineageTag: b936a16a-80c5-55d6-af78-68c052ba86cc
+
+	measure 'KPI Status Color' = SWITCH ( [KPI Status], "Critical", "#C0392B", "Warning", "#E0A800", "On track", "#2E8B57", "#9E9E9E" )
+		lineageTag: 1b7ac3bb-7f9a-5e98-92e3-6dd9863982be
+
+	measure 'KPIs Critical' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( COUNTROWS ( KPIActuals ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE (), KPIActuals[PerformanceStatus] = "Critical" ) + 0
+		lineageTag: 761d68bc-0523-5add-9da5-2e29da3783da
+
+	measure 'KPIs Warning' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( COUNTROWS ( KPIActuals ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE (), KPIActuals[PerformanceStatus] = "Warning" ) + 0
+		lineageTag: a1dd484e-ff52-5717-9434-932b5d4bac68
+
+	measure 'KPIs On Track' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( COUNTROWS ( KPIActuals ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE (), KPIActuals[PerformanceStatus] = "On track" ) + 0
+		lineageTag: d3c17a3c-7027-5f60-95b2-5ee8bf22a564
+
+	measure 'KPIs Missing Data' =
+			VAR w = [KPI Week]
+			RETURN
+			    COUNTROWS (
+			        FILTER (
+			            KPIs,
+			            KPIs[Status] = "Active" && KPIs[IsEnteredWeekly]
+			                && ISBLANK ( CALCULATE ( MAX ( KPIActuals[ActualValue] ), KPIActuals[WeekStart] = w, KPIActuals[IsValid] = TRUE () ) )
+			        )
+			    ) + 0
+		lineageTag: cf524fab-4198-50d1-8a57-63f881398c0e
+
+	measure 'KPI Value To Date' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( KPIActuals[ActualValue] ), KEEPFILTERS ( KPIActuals[WeekStart] <= w ), KPIActuals[IsValid] = TRUE () )
+		lineageTag: c0c8f892-6c7f-5ecf-bb50-d369da95d770
+
+	measure 'KPI Target To Date' =
+			VAR w = [KPI Week]
+			RETURN CALCULATE ( MAX ( KPIActuals[Target] ), KEEPFILTERS ( KPIActuals[WeekStart] <= w ), KPIActuals[IsValid] = TRUE () )
+		lineageTag: 8549203e-a882-502d-a132-5248c6ee424c
+
+	measure 'Overdue Engineering Actions' = CALCULATE ( [Overdue Actions], Actions[SourceModule] = "Engineering" )
+		lineageTag: 34716ee0-817d-5426-a642-d29697d54990
+
+	column Placeholder
+		isHidden
+		lineageTag: 36889ad2-c231-5b57-be6c-0f388449b556
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Placeholder]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("Placeholder", BLANK())

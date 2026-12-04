@@ -30,6 +30,9 @@ LISTS = [
     ("PriorityStatus", ["Open", "In Progress", "Completed", "Cancelled"], {"Completed", "Cancelled"}),
     ("FeedbackType", ["Support request", "Information transfer", "Meeting effectiveness"], set()),
     ("ActionUpdateField", ["Status", "CurrentDueDate", "OwnerID", "Other"], set()),
+    ("KPICategory", ["Schedule", "Cost/EVM", "Execution", "Quality"], set()),
+    ("KPIDirection", ["Higher is better", "Lower is better", "Information only"], set()),
+    ("KPIStatus", ["Proposed", "Active", "Retired"], {"Retired"}),
 ]
 
 # --- Agenda (spec section 3: names, purposes and stated durations) ---------
@@ -48,7 +51,51 @@ SETTINGS = [
     ("MeetingStartTime", dt.time(11, 0), "Start time of the WOR meeting. Agenda slots are calculated from it. Confirm (blueprint Q11)."),
     ("MeetingLengthMin", 60, "Total meeting length. Agenda durations must add up to this."),
     ("MeetingWeekday", None, "Day of the week the WOR is held (e.g. Monday). Confirm (blueprint Q11)."),
+    ("KPIReportingWeekOffset", 1, "Which KPI week a meeting reviews. 1 = the week before the meeting week (proposal), 0 = the meeting week itself. Confirm."),
 ]
+
+# --- Provisional Engineering KPI catalogue (blueprint section 4) ------------
+# Status = Proposed: none of these is claimed to be measured today. No owners,
+# targets or thresholds are filled in; those come from the company.
+KPI_CATALOGUE = [
+    # KPICode, KPIName, Description, Category, Formula, Unit, Direction, DepartmentID, OwnerID, DataSource, CalculateOnlyIf, Status
+    ("ENG-S1", "Milestone Achievement Rate", "Share of milestones due in the week that were achieved on or before their baseline date", "Schedule",
+     "Milestones achieved on/before baseline date in period / milestones due in period", "%", "Higher is better", None, None,
+     "Milestone list with baseline and actual dates", "A milestone baseline exists", "Proposed"),
+    ("ENG-S2", "Engineering Deliverable Completion", "Deliverables completed compared with deliverables planned to date", "Schedule",
+     "Deliverables completed / deliverables planned to date", "%", "Higher is better", None, None,
+     "Deliverable register with planned and actual completion", "A deliverable list exists", "Proposed"),
+    ("ENG-S3", "Planned vs Actual Progress", "Difference between actual and planned progress, measured the same way", "Schedule",
+     "Actual % complete - planned % complete", "pp", "Higher is better", None, None,
+     "Planned and actual progress per project", "A progress method is defined (not ad hoc estimates)", "Proposed"),
+    ("ENG-S4", "Overdue Engineering Deliverables", "Deliverables past their due date and not complete", "Schedule",
+     "Count of deliverables past due date and not complete", "count", "Lower is better", None, None,
+     "Deliverable register", "A deliverable list exists", "Proposed"),
+    ("ENG-C1", "SPI - Schedule Performance Index", "Earned value compared with planned value", "Cost/EVM",
+     "EV / PV", "ratio", "Higher is better", None, None, "PV and EV from a cost-loaded baseline", "A valid EVM baseline exists", "Proposed"),
+    ("ENG-C2", "CPI - Cost Performance Index", "Earned value compared with actual cost", "Cost/EVM",
+     "EV / AC", "ratio", "Higher is better", None, None, "EV and AC", "A valid EVM baseline and actual costs exist", "Proposed"),
+    ("ENG-C3", "SV - Schedule Variance", "Earned value minus planned value", "Cost/EVM",
+     "EV - PV", "currency", "Higher is better", None, None, "PV and EV", "A valid EVM baseline exists", "Proposed"),
+    ("ENG-C4", "CV - Cost Variance", "Earned value minus actual cost", "Cost/EVM",
+     "EV - AC", "currency", "Higher is better", None, None, "EV and AC", "A valid EVM baseline and actual costs exist", "Proposed"),
+    ("ENG-C5", "EAC - Estimate at Completion", "Forecast total cost at completion", "Cost/EVM",
+     "BAC / CPI (method to confirm)", "currency", "Information only", None, None, "BAC and CPI", "CPI is valid and BAC is known", "Proposed"),
+    ("ENG-X1", "Scope Change Rate", "Approved scope changes compared with baseline scope", "Execution",
+     "Approved scope changes in period / baseline scope items (or count per period)", "% or count", "Lower is better", None, None,
+     "Change request log", "A change log exists", "Proposed"),
+    ("ENG-X2", "Open Critical Risks", "Open risks rated critical", "Execution",
+     "Count of open risks rated critical", "count", "Lower is better", None, None, "Risk register with rating", "A risk register exists", "Proposed"),
+    ("ENG-X3", "Overdue Engineering Actions", "Open engineering actions past their due date", "Execution",
+     "Count of open actions with SourceModule = Engineering and CurrentDueDate before the meeting date", "count", "Lower is better", None, None,
+     "Shared Actions table (shown on the KPI page from the action tracker; not entered here)", "Always available", "Proposed"),
+    ("ENG-X4", "Engineering Deliverable Quality", "Deliverables accepted first time", "Quality",
+     "Deliverables accepted first time / deliverables submitted", "%", "Higher is better", None, None,
+     "Review or acceptance log", "Definition agreed with engineering", "Proposed"),
+    ("ENG-X5", "Outstanding Technical Issues", "Open technical issues", "Execution",
+     "Count of open technical issues", "count", "Lower is better", None, None, "Technical issue log", "A log exists", "Proposed"),
+]
+PREFILL = {"KPIs": KPI_CATALOGUE}
 
 # --- Data tables: sheet -> list of (column, kind, list/lookup) ------------
 # kind: id | text | date | int | num | list:<ListName> | ref:<table>[<column>]
@@ -80,6 +127,15 @@ TABLES: dict[str, list[tuple[str, str]]] = {
     "Recognition": [("RecognitionID", "id"), ("RecognitionDate", "date"), ("PersonOrTeam", "text"),
                     ("DepartmentID", "ref:tblDepartments[DepartmentID]"), ("Description", "text"),
                     ("MeetingID", "ref:tblMeetings[MeetingID]")],
+    "KPIs": [("KPICode", "id"), ("KPIName", "text"), ("Description", "text"), ("Category", "list:KPICategory"),
+             ("Formula", "text"), ("Unit", "text"), ("Direction", "list:KPIDirection"),
+             ("DepartmentID", "ref:tblDepartments[DepartmentID]"), ("OwnerID", "ref:tblEmployees[EmployeeID]"),
+             ("DataSource", "text"), ("CalculateOnlyIf", "text"), ("Status", "list:KPIStatus")],
+    "KPIThresholds": [("KPICode", "ref:tblKPIs[KPICode]"), ("EffectiveFrom", "date"), ("Target", "num"),
+                      ("WarningThreshold", "num"), ("CriticalThreshold", "num"),
+                      ("ApprovedBy", "ref:tblEmployees[EmployeeID]"), ("Comment", "text")],
+    "KPIActuals": [("KPICode", "ref:tblKPIs[KPICode]"), ("WeekStart", "date"), ("ActualValue", "num"),
+                   ("Comment", "text"), ("EnteredBy", "ref:tblEmployees[EmployeeID]"), ("EnteredOn", "date")],
     "Feedback": [("FeedbackID", "id"), ("FeedbackType", "list:FeedbackType"), ("Description", "text"),
                  ("DepartmentID", "ref:tblDepartments[DepartmentID]"), ("OwnerID", "ref:tblEmployees[EmployeeID]"),
                  ("MeetingID", "ref:tblMeetings[MeetingID]"), ("FollowUpActionID", "ref:tblActions[ActionID]")],
@@ -97,6 +153,9 @@ README = [
     "6. IDs must be unique and never reused. Suggested formats: WOR-2026-W49 (meeting), A-0001 (action), E-0001 (escalation).",
     "7. Fill Departments and Employees first; other sheets pick from them.",
     "8. Lists and Agenda can be edited by the WOR coordinator. IsClosed in Lists decides which statuses count as closed.",
+    "9. KPIs: the catalogue is PROVISIONAL (Status = Proposed). Set Status = Active only for KPIs that are really measured, with an owner.",
+    "10. KPIThresholds: one row per KPI per change, with EffectiveFrom. Never edit an old row; add a new one so past weeks keep their old targets.",
+    "11. KPIActuals: one row per KPI per week (WeekStart = Monday of the measured week). Append only; never overwrite a past week.",
     "",
     "Invalid rows are not dropped. They appear on the report's Data Quality page with the reason.",
 ]
@@ -159,10 +218,13 @@ def main():
     # Data tables
     for sheet, columns in TABLES.items():
         ws = wb.add_worksheet(sheet)
-        ws.add_table(0, 0, 1, len(columns) - 1,
+        prefill = PREFILL.get(sheet, [])
+        ws.add_table(0, 0, max(len(prefill), 1), len(columns) - 1,
                      {"name": f"tbl{sheet}", "columns": [{"header": c} for c, _ in columns]})
+        for r, row in enumerate(prefill, start=1):
+            ws.write_row(r, 0, [v if v is not None else "" for v in row])
         for i, (c, kind) in enumerate(columns):
-            ws.set_column(i, i, 14 if kind in ("date", "int") else (40 if c in ("Description", "Reason", "RequiredDecision", "LatestComment", "Notes", "Comment") else 20),
+            ws.set_column(i, i, 14 if kind in ("date", "int") else (40 if c in ("Description", "Reason", "RequiredDecision", "LatestComment", "Notes", "Comment", "Formula", "DataSource", "CalculateOnlyIf") else 20),
                           date_fmt if kind == "date" else (wrap if c == "Description" else None))
             if kind == "date":
                 ws.data_validation(1, i, ROWS, i, {"validate": "date", "criteria": ">", "value": dt.date(2000, 1, 1),
@@ -171,6 +233,10 @@ def main():
                 crit = {"criteria": "between", "minimum": 1, "maximum": 3} if c == "Rank" else (
                     {"criteria": "between", "minimum": 1, "maximum": 8} if c == "SectionNo" else {"criteria": ">=", "value": 0})
                 ws.data_validation(1, i, ROWS, i, {"validate": "integer", **crit})
+            elif kind == "num":
+                ws.data_validation(1, i, ROWS, i, {"validate": "decimal", "criteria": "between",
+                                                   "minimum": -1e15, "maximum": 1e15,
+                                                   "error_message": "Enter a number."})
             elif kind.startswith("list:"):
                 ws.data_validation(1, i, ROWS, i, {"validate": "list", "source": f"=dd_{kind[5:]}"})
             elif kind.startswith("ref:"):

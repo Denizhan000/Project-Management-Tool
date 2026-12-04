@@ -1,0 +1,119 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p1_feedback",
+  "position": {
+    "x": 10,
+    "y": 445,
+    "z": 37,
+    "width": 820,
+    "height": 265,
+    "tabOrder": 37
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Feedback"
+                    }
+                  },
+                  "Property": "FeedbackType"
+                }
+              },
+              "queryRef": "Feedback.FeedbackType",
+              "nativeQueryRef": "FeedbackType",
+              "displayName": "Type"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Feedback"
+                    }
+                  },
+                  "Property": "Description"
+                }
+              },
+              "queryRef": "Feedback.Description",
+              "nativeQueryRef": "Description"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Feedback"
+                    }
+                  },
+                  "Property": "OwnerID"
+                }
+              },
+              "queryRef": "Feedback.OwnerID",
+              "nativeQueryRef": "OwnerID",
+              "displayName": "Owner"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Feedback"
+                    }
+                  },
+                  "Property": "FollowUpActionID"
+                }
+              },
+              "queryRef": "Feedback.FollowUpActionID",
+              "nativeQueryRef": "FollowUpActionID",
+              "displayName": "Follow-up action"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Feedback and meeting effectiveness (section 8)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,33 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["RegisterPath","fnGetWorkbook","fnReadTable","fnValidate","fnAddIssue","fnListValues","fnClosedValues","fnSetting","fnIssues","fnImportLog","Settings","chk_Agenda","chk_Priorities","chk_KPIs","Lists","Departments","Employees","Meetings","Agenda","Actions","ActionUpdates","Escalations","Priorities","Decisions","Recognition","Feedback","KPIs","KPIThresholds","KPIActuals","ValidationIssues","DataImportLog"]
+
+ref table Lists
+ref table Departments
+ref table Employees
+ref table Meetings
+ref table Agenda
+ref table Actions
+ref table ActionUpdates
+ref table Escalations
+ref table Priorities
+ref table Decisions
+ref table Recognition
+ref table Feedback
+ref table KPIs
+ref table KPIThresholds
+ref table KPIActuals
+ref table ValidationIssues
+ref table DataImportLog
+ref table _Measures
+
+ref cultureInfo en-US

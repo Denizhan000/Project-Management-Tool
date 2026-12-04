@@ -17,7 +17,7 @@
 | `tools/build_register_template.py` | Developer tool that regenerates the template |
 | `tools/check_consistency.py` | Developer check that the queries and the template use the same table and column names |
 
-**Not in this stage:** SHE and Purchasing ingestion (stage 4c) waits for the workbooks. The KPI model (stage 5) waits for the KPI catalogue to be agreed. The report pages come in stage 8.
+**Not in this stage:** SHE and Purchasing ingestion (stage 4c) waits for the workbooks. The KPI model and report pages are described in [kpi-model-and-report.md](kpi-model-and-report.md).
 
 ## 2. The register (`WOR_Register.xlsx`)
 
@@ -38,12 +38,13 @@ The values in Lists are spec values where the spec gives them. Action statuses a
 
 ## 3. Setting it up in Power BI Desktop
 
-1. Copy `templates/WOR_Register.xlsx` to its working location, for example `…\02_WOR_Register\WOR_Register.xlsx`. Fill Departments and Employees.
-2. In Power BI Desktop, open **Transform data**, then **Manage Parameters**, then **New**. Name it `RegisterPath`, choose type Text and enter the full path.
-3. For every other `.pq` file, create a blank query: **New Source**, **Blank Query**, **Advanced Editor**. Paste the file's content and rename the query to the file name, for example `fnValidate` or `Actions`. Create them in this order: `functions/`, then `register/` (Settings, Lists, Departments, Employees, Meetings, Agenda, Actions, ActionUpdates, Escalations, Priorities, Decisions, Recognition, Feedback), then `checks/`, then `output/`.
-4. Turn off **Enable load** for the functions, `Settings`, `chk_Agenda` and `chk_Priorities`.
-5. In **File > Options and settings > Options > Current file > Data load**, untick *Import relationships from data sources on first load* and *Autodetect new relationships after data is loaded*. Otherwise Power BI guesses dozens of wrong relationships between the ID columns.
-6. **Close & Apply.** Then create these relationships (the quickest way is step 7):
+The whole Power BI file is generated from the files in this repository (see [kpi-model-and-report.md](kpi-model-and-report.md), section 5):
+
+1. Copy `templates/WOR_Register.xlsx` to its working location and fill Departments and Employees.
+2. Open `powerbi/WOR/WOR.pbip` in Power BI Desktop.
+3. **Transform data > Edit parameters > RegisterPath**: enter the register's full path. Then **Refresh**.
+
+The model already contains every query, the relationships below and all measures. Relationship autodetection and auto date/time are off, so Power BI does not add its own guesses.
 
 | From (many) | To (one) | Active |
 |---|---|---|
@@ -55,13 +56,13 @@ The values in Lists are spec values where the spec gives them. Action statuses a
 | Actions[OwnerID] | Employees[EmployeeID] | Yes |
 | Actions[DepartmentID] | Departments[DepartmentID] | Yes |
 | ActionUpdates[ActionID] | Actions[ActionID] | Yes |
+| KPIActuals[KPICode] | KPIs[KPICode] | Yes |
+| KPIThresholds[KPICode] | KPIs[KPICode] | Yes |
 | Escalations[RelatedActionID] | Actions[ActionID] | No (inactive) |
 | Actions[MeetingID] | Meetings[MeetingID] | **No (inactive)**. The meeting slicer sets the as-of date for actions and does not filter them. |
 | Escalations[MeetingID] | Meetings[MeetingID] | **No (inactive)**, for the same reason |
 | Employees[DepartmentID] | Departments[DepartmentID] | **No (inactive)**. This avoids two filter paths to Actions. |
-
-7. Create an empty measure table: **Modeling > New table**, `_Measures = ROW("x", 1)`. Then open **TMDL view**, paste the whole of `powerbi/model.tmdl` and click **Apply**. This adds all 12 relationships above and the 21 measures from `powerbi/measures.dax` in one step. The editor may still list "Cannot find name" warnings for measures that refer to other measures in the same script; they disappear once applied. Then click **Refresh now** in the yellow banner.
-8. A Date table is added in stage 8, together with the trend visuals.
+| KPIs[OwnerID], KPIs[DepartmentID] | Employees, Departments | No (inactive), for the same reason |
 
 To move the files to SharePoint or OneDrive later, change only `fnGetWorkbook`.
 

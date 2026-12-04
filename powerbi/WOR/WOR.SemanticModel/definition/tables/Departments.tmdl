@@ -1,0 +1,96 @@
+table Departments
+	lineageTag: 5e514684-0341-5042-896e-0ba0be8cee49
+
+	column DepartmentID
+		dataType: string
+		lineageTag: c76b292e-9697-5800-9c0b-c3aea2c496f4
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentName
+		dataType: string
+		lineageTag: 47bd2871-8570-5f18-879c-eaa6f1e6a349
+		summarizeBy: none
+		sourceColumn: DepartmentName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Active
+		dataType: string
+		lineageTag: 2d3f9fd5-c797-506c-9ca2-c06c800c0b33
+		summarizeBy: none
+		sourceColumn: Active
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: a9a8ac63-f951-57ac-8d82-c08fc0c0f796
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: 2d85e1b0-c8e4-5c82-84d6-5aae148edd12
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: fe398193-fa54-5c84-a860-e8315cca6eca
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: 98b7447d-1126-55c7-9f35-0033c051e3f9
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 5e5b21db-f547-5b76-95e9-e0c4c91c2e69
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1307e9a1-4231-58ca-95fd-781ed73755d0
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Departments = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblDepartments"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"DepartmentID", "text"}, {"DepartmentName", "text"}, {"Active", "text"}},
+				        Required = {"DepartmentID", "DepartmentName"},
+				        Allowed = {{"Active", fnListValues("YesNo")}},
+				        Key = {"DepartmentID"}
+				    ])
+				in
+				    Validated
+
+	annotation PBI_ResultType = Table

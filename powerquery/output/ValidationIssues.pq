@@ -1,12 +1,12 @@
 // ValidationIssues: every flagged row and every rule-level problem, for the Data Quality page.
-// When SHE, Purchasing and Engineering queries are added (stages 4c and 5), append their fnIssues(...) here.
+// When SHE and Purchasing queries are added (stage 4c), append them to the list below.
 let
     RowIssues = List.Transform(
         {Lists, Departments, Employees, Meetings, Agenda, Actions, ActionUpdates, Escalations,
-         Priorities, Decisions, Recognition, Feedback},
+         Priorities, Decisions, Recognition, Feedback, KPIs, KPIThresholds, KPIActuals},
         fnIssues
     ),
-    Combined = Table.Combine(RowIssues & {chk_Agenda, chk_Priorities}),
+    Combined = Table.Combine(RowIssues & {chk_Agenda, chk_Priorities, chk_KPIs}),
     Typed = Table.TransformColumnTypes(Combined, {
         {"SourceFile", type text}, {"SourceTable", type text}, {"SourceRow", Int64.Type},
         {"Issues", type text}, {"Severity", type text}})

@@ -1,0 +1,161 @@
+/// WORMeetings: one row per weekly meeting. Adds WeekStart (Monday), KPIWeekStart and PreviousMeetingID. KPIWeekStart = the KPI week this meeting reviews: WeekStart minus Settings[KPIReportingWeekOffset] weeks.
+table Meetings
+	lineageTag: 3a599e48-0905-5558-87d3-4f4f8c96cc6e
+
+	column MeetingID
+		dataType: string
+		lineageTag: 8cced2f0-38a5-54f0-92e2-1f251e1e738f
+		summarizeBy: none
+		sourceColumn: MeetingID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MeetingDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 50748350-acdb-5388-aacc-1501d9a373aa
+		summarizeBy: none
+		sourceColumn: MeetingDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Chair
+		dataType: string
+		lineageTag: 90920800-c842-51e5-8dd2-d24dbe2838b9
+		summarizeBy: none
+		sourceColumn: Chair
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: f8c7acb1-cb47-5b7b-94a3-8b13ff7ef17f
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Notes
+		dataType: string
+		lineageTag: 8d6546dc-b3d2-5553-a828-fd256ea96e54
+		summarizeBy: none
+		sourceColumn: Notes
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: ce76659b-30fd-5d51-bab5-d4be28fa41a8
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: f801dc4f-9db2-5caf-8b45-d4393f724095
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: e0c14dfb-a9ef-5f9e-84a6-90f460650258
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: 699b859d-17b6-53f7-b1d1-a3c406831da1
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 7ad7b46f-7e11-5fbb-a10f-de4160632197
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b3a25423-0edb-56b9-85ba-f1f3d0f65e56
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekStart
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 1051b0c7-8520-5d84-aca6-7261d4824682
+		summarizeBy: none
+		sourceColumn: WeekStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column KPIWeekStart
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 6d404829-2d2f-59fa-bdce-9945d7a5aaeb
+		summarizeBy: none
+		sourceColumn: KPIWeekStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column PreviousMeetingID
+		dataType: string
+		lineageTag: 2204348e-d86b-5c7a-b14d-ab95b2cab080
+		summarizeBy: none
+		sourceColumn: PreviousMeetingID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Meetings = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblMeetings"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"MeetingID", "text"}, {"MeetingDate", "date"}, {"Chair", "text"}, {"Status", "text"}, {"Notes", "text"}},
+				        Required = {"MeetingID", "MeetingDate", "Status"},
+				        Allowed = {{"Status", fnListValues("MeetingStatus")}, {"Chair", Employees[EmployeeID]}},
+				        Key = {"MeetingID"}
+				    ]),
+				    WithWeek = Table.AddColumn(Validated, "WeekStart", each
+				        if [MeetingDate] = null then null else Date.StartOfWeek([MeetingDate], Day.Monday), type nullable date),
+				    Offset = try Number.From(fnSetting("KPIReportingWeekOffset") ?? 1) otherwise 1,
+				    WithKPIWeek = Table.AddColumn(WithWeek, "KPIWeekStart", each
+				        if [WeekStart] = null then null else Date.AddDays([WeekStart], -7 * Offset), type nullable date),
+				    // Previous meeting = the latest earlier meeting by date (any status except Cancelled)
+				    Held = List.Buffer(Table.ToRecords(Table.SelectColumns(
+				        Table.SelectRows(WithWeek, each [MeetingDate] <> null and [Status] <> "Cancelled"),
+				        {"MeetingID", "MeetingDate"}))),
+				    WithPrevious = Table.AddColumn(WithKPIWeek, "PreviousMeetingID", (r) =>
+				        let
+				            Earlier = List.Select(Held, each r[MeetingDate] <> null and _[MeetingDate] < r[MeetingDate]),
+				            Latest = if List.IsEmpty(Earlier) then null else List.Last(List.Sort(Earlier, each _[MeetingDate]))
+				        in
+				            if Latest = null then null else Latest[MeetingID], type nullable text)
+				in
+				    WithPrevious
+
+	annotation PBI_ResultType = Table

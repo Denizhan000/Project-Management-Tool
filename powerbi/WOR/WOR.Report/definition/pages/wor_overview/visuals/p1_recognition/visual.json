@@ -1,0 +1,89 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p1_recognition",
+  "position": {
+    "x": 840,
+    "y": 375,
+    "z": 36,
+    "width": 430,
+    "height": 160,
+    "tabOrder": 36
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Recognition"
+                    }
+                  },
+                  "Property": "PersonOrTeam"
+                }
+              },
+              "queryRef": "Recognition.PersonOrTeam",
+              "nativeQueryRef": "PersonOrTeam",
+              "displayName": "Person or team"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Recognition"
+                    }
+                  },
+                  "Property": "Description"
+                }
+              },
+              "queryRef": "Recognition.Description",
+              "nativeQueryRef": "Description"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Recognition (section 7)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

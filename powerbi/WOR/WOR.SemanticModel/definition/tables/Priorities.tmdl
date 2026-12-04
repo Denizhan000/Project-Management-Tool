@@ -1,0 +1,164 @@
+/// WeeklyPriorities: exactly three per held meeting (checked in chk_Priorities).
+table Priorities
+	lineageTag: d8f88970-8aaf-5ae5-a2bc-de0da2c8e366
+
+	column PriorityID
+		dataType: string
+		lineageTag: caf7c7f3-0c56-5632-a50c-d6788196c62d
+		summarizeBy: none
+		sourceColumn: PriorityID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MeetingID
+		dataType: string
+		lineageTag: ee0e2341-ff10-5164-9766-9526d796cab4
+		summarizeBy: none
+		sourceColumn: MeetingID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 5e0f7aa6-2eef-5243-ac6a-6abf4a18f5e7
+		summarizeBy: none
+		sourceColumn: Rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: b51a7037-2b40-5c5a-a523-0ffc24766693
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentID
+		dataType: string
+		lineageTag: 575eaadc-3fb5-54a5-b3b5-2a58fba965b0
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OwnerID
+		dataType: string
+		lineageTag: 5c4f5ae6-8d1f-5328-8009-400f3ef66c83
+		summarizeBy: none
+		sourceColumn: OwnerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column ExpectedCompletionDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b28272b6-0a38-5812-8599-5f2ea4ec56e7
+		summarizeBy: none
+		sourceColumn: ExpectedCompletionDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Status
+		dataType: string
+		lineageTag: 0e44722a-15df-5fce-a343-354bef427bf3
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column RelatedActionID
+		dataType: string
+		lineageTag: 27b5913e-cb15-53b8-8579-bafce0d73d4d
+		summarizeBy: none
+		sourceColumn: RelatedActionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: 0a025324-d455-5fef-8586-b3eed943a37d
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: 28d85c67-d7ca-5508-bf3b-2dbd5930d3cc
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: 23155ea9-ed60-5eca-a760-70408244e93c
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: e762cbf4-84a2-57d1-92f5-24b4813d913b
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 31e13a04-d124-54c3-8a52-93063dd9fe69
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: ea86e8a0-5833-5992-828b-02ebf30b7fc0
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsClosed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8fd6c674-d92d-5c62-8942-47ff5a911bd0
+		summarizeBy: none
+		sourceColumn: IsClosed
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Priorities = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblPriorities"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"PriorityID", "text"}, {"MeetingID", "text"}, {"Rank", "int"}, {"Description", "text"},
+				                 {"DepartmentID", "text"}, {"OwnerID", "text"}, {"ExpectedCompletionDate", "date"},
+				                 {"Status", "text"}, {"RelatedActionID", "text"}},
+				        Required = {"PriorityID", "MeetingID", "Rank", "Description", "OwnerID", "Status"},
+				        Allowed = {{"Rank", {1, 2, 3}}, {"Status", fnListValues("PriorityStatus")}, {"MeetingID", Meetings[MeetingID]},
+				                   {"OwnerID", Employees[EmployeeID]}, {"DepartmentID", Departments[DepartmentID]}},
+				        Key = {"PriorityID"}
+				    ]),
+				    Closed = fnClosedValues("PriorityStatus"),
+				    WithClosed = Table.AddColumn(Validated, "IsClosed", each
+				        [Status] <> null and List.Contains(Closed, [Status], Comparer.OrdinalIgnoreCase), type logical)
+				in
+				    WithClosed
+
+	annotation PBI_ResultType = Table

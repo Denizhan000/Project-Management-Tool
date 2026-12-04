@@ -1,0 +1,100 @@
+/// DataImportLog: one row per source table for the current refresh. Power Query cannot append to a log between refreshes; persistent import history comes from the weekly snapshot (blueprint section 1.4, question Q10).
+table DataImportLog
+	lineageTag: 56c8cefa-5b18-58a5-a5c6-ba3f2ebedf3e
+
+	column ImportID
+		dataType: string
+		lineageTag: 9a3fa625-d94f-55b9-ab85-5b5d0db435d4
+		summarizeBy: none
+		sourceColumn: ImportID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: 4834328d-4983-5ad0-a26e-05f44a6ca48a
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: 672f4c09-216f-5ae0-b844-476d2cb9b697
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: fb72cab8-a955-5f55-b874-caa56c11bd50
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column RecordsProcessed
+		dataType: int64
+		formatString: 0
+		lineageTag: 03479c16-e83b-53d1-87ef-5b7fa19c8f28
+		summarizeBy: none
+		sourceColumn: RecordsProcessed
+
+		annotation SummarizationSetBy = Automatic
+
+	column RecordsAccepted
+		dataType: int64
+		formatString: 0
+		lineageTag: b667cbe7-eb19-5f0e-b403-fdcdd782a2b8
+		summarizeBy: none
+		sourceColumn: RecordsAccepted
+
+		annotation SummarizationSetBy = Automatic
+
+	column RecordsRejected
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a5c4fe8-3a8d-5521-b8ca-47311ce1db40
+		summarizeBy: none
+		sourceColumn: RecordsRejected
+
+		annotation SummarizationSetBy = Automatic
+
+	column ErrorSummary
+		dataType: string
+		lineageTag: 6464c16b-bc4a-5ee8-af6b-4376afd5771e
+		summarizeBy: none
+		sourceColumn: ErrorSummary
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportStatus
+		dataType: string
+		lineageTag: 04dd48c1-37c1-592f-a80a-4cc4008a5eef
+		summarizeBy: none
+		sourceColumn: ImportStatus
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DataImportLog = m
+		mode: import
+		source =
+				let
+				    Sources = {
+				        {Lists, "tblLists"}, {Departments, "tblDepartments"}, {Employees, "tblEmployees"},
+				        {Meetings, "tblMeetings"}, {Agenda, "tblAgenda"}, {Actions, "tblActions"},
+				        {ActionUpdates, "tblActionUpdates"}, {Escalations, "tblEscalations"}, {Priorities, "tblPriorities"},
+				        {Decisions, "tblDecisions"}, {Recognition, "tblRecognition"}, {Feedback, "tblFeedback"},
+				        {KPIs, "tblKPIs"}, {KPIThresholds, "tblKPIThresholds"}, {KPIActuals, "tblKPIActuals"}
+				    },
+				    Logs = List.Transform(Sources, each fnImportLog(_{0}, RegisterPath, _{1})),
+				    Combined = Table.Combine(Logs)
+				in
+				    Combined
+
+	annotation PBI_ResultType = Table

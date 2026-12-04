@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "wor_overview",
+    "engineering_kpis",
+    "she_page",
+    "purchasing_page",
+    "actions_escalations",
+    "wor_history",
+    "data_quality"
+  ],
+  "activePageName": "wor_overview"
+}

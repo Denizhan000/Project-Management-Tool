@@ -1,0 +1,188 @@
+/// EngineeringKPIs: KPI definitions. The catalogue is provisional until confirmed; only KPIs with Status = Active are expected to have weekly values.
+table KPIs
+	lineageTag: e4995672-8878-5d5a-9e51-4672d6fb33ee
+
+	column KPICode
+		dataType: string
+		lineageTag: 6fa5b112-706e-565c-ae93-0c974bbae81a
+		summarizeBy: none
+		sourceColumn: KPICode
+
+		annotation SummarizationSetBy = Automatic
+
+	column KPIName
+		dataType: string
+		lineageTag: 7ae2819e-4524-572c-b0ec-38687c4dd21b
+		summarizeBy: none
+		sourceColumn: KPIName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: 57ce5a81-e089-588c-ad0d-a7962ab92825
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 3719ae82-e5da-5b41-bccf-472dd0557816
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Formula
+		dataType: string
+		lineageTag: b9390051-22a5-5c55-a6a0-c1ac86253ca3
+		summarizeBy: none
+		sourceColumn: Formula
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unit
+		dataType: string
+		lineageTag: 136f64a9-f91d-5d5f-9f79-7e88391644bb
+		summarizeBy: none
+		sourceColumn: Unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column Direction
+		dataType: string
+		lineageTag: 3bdf0cf6-034b-5591-b020-4f075f8f075d
+		summarizeBy: none
+		sourceColumn: Direction
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentID
+		dataType: string
+		lineageTag: 33d67703-4fb7-5899-b68a-3546dbbe9fd3
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OwnerID
+		dataType: string
+		lineageTag: f8298f15-25ee-52b0-9388-865317ccd56c
+		summarizeBy: none
+		sourceColumn: OwnerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DataSource
+		dataType: string
+		lineageTag: 1c79f54e-af67-5576-97ae-1265ca5e0845
+		summarizeBy: none
+		sourceColumn: DataSource
+
+		annotation SummarizationSetBy = Automatic
+
+	column CalculateOnlyIf
+		dataType: string
+		lineageTag: ee3834fe-9336-519d-ab64-0894f6331e6f
+		summarizeBy: none
+		sourceColumn: CalculateOnlyIf
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: e3dce157-eca8-5559-93df-0b038ef0f43d
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: c772e58c-3277-5c64-ae70-3f85cdb1fc5e
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: 64c31ef6-601d-5cfb-b6c5-84b8f8e8cc82
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: 5cfc6536-460e-5365-87bf-ed2e51d53bc5
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: de26164c-b719-57dd-8d22-0c8bef82c4a0
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: b4140039-1f05-5f7f-b76c-e489af79720f
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 0f78efd1-49cf-5113-b6ff-7419c6d514df
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsEnteredWeekly
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: b793bbff-9931-5fcb-91be-6641d6796089
+		summarizeBy: none
+		sourceColumn: IsEnteredWeekly
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPIs = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblKPIs"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"KPICode", "text"}, {"KPIName", "text"}, {"Description", "text"}, {"Category", "text"},
+				                 {"Formula", "text"}, {"Unit", "text"}, {"Direction", "text"}, {"DepartmentID", "text"},
+				                 {"OwnerID", "text"}, {"DataSource", "text"}, {"CalculateOnlyIf", "text"}, {"Status", "text"}},
+				        Required = {"KPICode", "KPIName", "Category", "Unit", "Direction", "Status"},
+				        Allowed = {{"Category", fnListValues("KPICategory")}, {"Direction", fnListValues("KPIDirection")},
+				                   {"Status", fnListValues("KPIStatus")}, {"DepartmentID", Departments[DepartmentID]},
+				                   {"OwnerID", Employees[EmployeeID]}},
+				        Key = {"KPICode"}
+				    ]),
+				    RuleOwner = fnAddIssue(Validated, each [Status] = "Active" and ([OwnerID] = null or [DepartmentID] = null),
+				        "An active KPI needs an OwnerID and a DepartmentID"),
+				    // KPIs whose value the report calculates itself (not typed into KPIActuals).
+				    // This list is the only place that says so; chk_KPIs and the DAX measures read IsEnteredWeekly.
+				    CalculatedInReport = {"ENG-X3"},
+				    WithEntered = Table.AddColumn(RuleOwner, "IsEnteredWeekly", each not List.Contains(CalculatedInReport, [KPICode]), type logical)
+				in
+				    WithEntered
+
+	annotation PBI_ResultType = Table

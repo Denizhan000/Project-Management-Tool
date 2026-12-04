@@ -1,0 +1,119 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p7_agenda",
+  "position": {
+    "x": 780,
+    "y": 420,
+    "z": 13,
+    "width": 490,
+    "height": 290,
+    "tabOrder": 13
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Agenda"
+                    }
+                  },
+                  "Property": "SectionNo"
+                }
+              },
+              "queryRef": "Agenda.SectionNo",
+              "nativeQueryRef": "SectionNo",
+              "displayName": "#"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Agenda"
+                    }
+                  },
+                  "Property": "SectionName"
+                }
+              },
+              "queryRef": "Agenda.SectionName",
+              "nativeQueryRef": "SectionName",
+              "displayName": "Section"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Agenda"
+                    }
+                  },
+                  "Property": "DurationMin"
+                }
+              },
+              "queryRef": "Agenda.DurationMin",
+              "nativeQueryRef": "DurationMin",
+              "displayName": "Min"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Agenda"
+                    }
+                  },
+                  "Property": "Slot"
+                }
+              },
+              "queryRef": "Agenda.Slot",
+              "nativeQueryRef": "Slot"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Agenda (slots calculated from Settings)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

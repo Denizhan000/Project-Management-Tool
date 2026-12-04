@@ -1,0 +1,119 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p7_issues_t",
+  "position": {
+    "x": 10,
+    "y": 180,
+    "z": 11,
+    "width": 760,
+    "height": 530,
+    "tabOrder": 11
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ValidationIssues"
+                    }
+                  },
+                  "Property": "Severity"
+                }
+              },
+              "queryRef": "ValidationIssues.Severity",
+              "nativeQueryRef": "Severity"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ValidationIssues"
+                    }
+                  },
+                  "Property": "SourceTable"
+                }
+              },
+              "queryRef": "ValidationIssues.SourceTable",
+              "nativeQueryRef": "SourceTable",
+              "displayName": "Table"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ValidationIssues"
+                    }
+                  },
+                  "Property": "SourceRow"
+                }
+              },
+              "queryRef": "ValidationIssues.SourceRow",
+              "nativeQueryRef": "SourceRow",
+              "displayName": "Excel row"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ValidationIssues"
+                    }
+                  },
+                  "Property": "Issues"
+                }
+              },
+              "queryRef": "ValidationIssues.Issues",
+              "nativeQueryRef": "Issues",
+              "displayName": "Problem"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Validation issues'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

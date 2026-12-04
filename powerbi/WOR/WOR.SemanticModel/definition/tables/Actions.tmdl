@@ -1,0 +1,246 @@
+/// Actions: the single shared action tracker for every WOR section. IsClosed comes from Lists (IsClosed = Yes), the only place that defines a closed status.
+table Actions
+	lineageTag: 0e160e68-1aab-5565-8dfa-f1ccd297b2c3
+
+	column ActionID
+		dataType: string
+		lineageTag: 5591b84d-d9f5-5e71-8a99-a130bc79c98c
+		summarizeBy: none
+		sourceColumn: ActionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Title
+		dataType: string
+		lineageTag: 29dff1d5-31ec-53d5-9fab-617b2fb8f4ee
+		summarizeBy: none
+		sourceColumn: Title
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: 7ace73b3-2c34-5296-b7b9-d061f602635c
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceModule
+		dataType: string
+		lineageTag: f376acae-97c0-5faf-b4ec-e28ffef40bab
+		summarizeBy: none
+		sourceColumn: SourceModule
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRecordID
+		dataType: string
+		lineageTag: db70ba02-36c3-514a-aaa0-acf8ca75faf0
+		summarizeBy: none
+		sourceColumn: SourceRecordID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentID
+		dataType: string
+		lineageTag: cb0b1f49-b86d-5037-afba-3fcc4fafb618
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OwnerID
+		dataType: string
+		lineageTag: 24e6896f-4ca3-5bd2-87f8-89158c791da8
+		summarizeBy: none
+		sourceColumn: OwnerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column CreatedDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: f2ce1988-5267-55da-8857-52d2e6039c17
+		summarizeBy: none
+		sourceColumn: CreatedDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column OriginalDueDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 63409c9a-b9e9-53b5-871e-e6cfc60abec6
+		summarizeBy: none
+		sourceColumn: OriginalDueDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CurrentDueDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: b0e9cb32-96d6-5ef1-b0f8-135e5c68bde6
+		summarizeBy: none
+		sourceColumn: CurrentDueDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column CompletionDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: aa032c0a-eecb-58c5-affe-1fff681b6074
+		summarizeBy: none
+		sourceColumn: CompletionDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Status
+		dataType: string
+		lineageTag: 30e31267-1884-50ef-bb7e-625bc5b0d10e
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column Priority
+		dataType: string
+		lineageTag: e09406db-0976-50db-af8d-eb89b764c00e
+		summarizeBy: none
+		sourceColumn: Priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column LatestComment
+		dataType: string
+		lineageTag: b60847b1-898b-51cd-b4df-8c4815e23afb
+		summarizeBy: none
+		sourceColumn: LatestComment
+
+		annotation SummarizationSetBy = Automatic
+
+	column MeetingID
+		dataType: string
+		lineageTag: 6e4a13e7-5e64-5c1a-9652-676b3236595f
+		summarizeBy: none
+		sourceColumn: MeetingID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: 4103c36a-0354-539f-982f-0dd959ed9412
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: 7f80570f-956d-53af-b7dd-86258189069a
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: 5bfcff19-6c8e-54d3-a5ec-c881ad60eceb
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: 2081baca-8f8f-59cb-b6f7-7a62bfddb7f5
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 9a3d6aba-dfbc-5751-a517-6eef0f685b7e
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1176b66d-6148-57ac-b8c3-8208cc61e317
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsClosed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 710411d4-ac2f-5846-ae7b-0f85e3590498
+		summarizeBy: none
+		sourceColumn: IsClosed
+
+		annotation SummarizationSetBy = Automatic
+
+	column DueDateChanged
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5eb1d72d-95d3-50fc-a20b-778d0120d363
+		summarizeBy: none
+		sourceColumn: DueDateChanged
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Actions = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblActions"),
+				    Validated = fnValidate(Source, [
+				        Types = {
+				            {"ActionID", "text"}, {"Title", "text"}, {"Description", "text"}, {"SourceModule", "text"},
+				            {"SourceRecordID", "text"}, {"DepartmentID", "text"}, {"OwnerID", "text"},
+				            {"CreatedDate", "date"}, {"OriginalDueDate", "date"}, {"CurrentDueDate", "date"}, {"CompletionDate", "date"},
+				            {"Status", "text"}, {"Priority", "text"}, {"LatestComment", "text"}, {"MeetingID", "text"}
+				        },
+				        Required = {"ActionID", "Title", "SourceModule", "OwnerID", "CreatedDate", "OriginalDueDate", "CurrentDueDate", "Status"},
+				        Allowed = {
+				            {"Status", fnListValues("ActionStatus")}, {"Priority", fnListValues("ActionPriority")},
+				            {"SourceModule", fnListValues("SourceModule")}, {"OwnerID", Employees[EmployeeID]},
+				            {"DepartmentID", Departments[DepartmentID]}, {"MeetingID", Meetings[MeetingID]}
+				        },
+				        Key = {"ActionID"},
+				        DateOrder = {{"CreatedDate", "OriginalDueDate"}, {"CreatedDate", "CurrentDueDate"}, {"CreatedDate", "CompletionDate"}}
+				    ]),
+				    Closed = fnClosedValues("ActionStatus"),
+				    WithClosed = Table.AddColumn(Validated, "IsClosed", each
+				        [Status] <> null and List.Contains(Closed, [Status], Comparer.OrdinalIgnoreCase), type logical),
+				    // Closing date is needed for "open as of meeting date" history
+				    RuleCompletion = fnAddIssue(WithClosed, each [IsClosed] and [CompletionDate] = null,
+				        "CompletionDate is required when the status is closed"),
+				    RuleOpenCompleted = fnAddIssue(RuleCompletion, each not [IsClosed] and [CompletionDate] <> null,
+				        "CompletionDate is set but the status is still open"),
+				    RuleSourceRef = fnAddIssue(RuleOpenCompleted,
+				        each List.Contains({"SHE", "Purchasing", "Engineering"}, [SourceModule]) and [SourceRecordID] = null,
+				        "SourceRecordID is required for actions from SHE, Purchasing or Engineering"),
+				    WithDueChanged = Table.AddColumn(RuleSourceRef, "DueDateChanged", each
+				        [OriginalDueDate] <> null and [CurrentDueDate] <> null and [CurrentDueDate] <> [OriginalDueDate], type logical)
+				in
+				    WithDueChanged
+
+	annotation PBI_ResultType = Table

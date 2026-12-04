@@ -1,0 +1,132 @@
+/// MeetingFeedback. To convert feedback into an action: create the action in tblActions (SourceModule = Feedback, SourceRecordID = FeedbackID) and put its ActionID in FollowUpActionID.
+table Feedback
+	lineageTag: b0d5599c-d957-5ac0-8d2e-09ef2721a758
+
+	column FeedbackID
+		dataType: string
+		lineageTag: 7eaf7409-dd89-58e4-a7f7-29165cf1d813
+		summarizeBy: none
+		sourceColumn: FeedbackID
+
+		annotation SummarizationSetBy = Automatic
+
+	column FeedbackType
+		dataType: string
+		lineageTag: 1e8b6230-42c5-5e81-8ed0-e07b87868375
+		summarizeBy: none
+		sourceColumn: FeedbackType
+
+		annotation SummarizationSetBy = Automatic
+
+	column Description
+		dataType: string
+		lineageTag: a4278a9f-c54c-555d-9e50-8641dc1b1a97
+		summarizeBy: none
+		sourceColumn: Description
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentID
+		dataType: string
+		lineageTag: ce124e99-8eb8-5ab2-9dd8-e30695d8786b
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column OwnerID
+		dataType: string
+		lineageTag: 90b67f1d-4a50-5ee1-82dc-6af1d97da79a
+		summarizeBy: none
+		sourceColumn: OwnerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column MeetingID
+		dataType: string
+		lineageTag: c6402b0e-2001-5020-a029-49c6a6f84ad6
+		summarizeBy: none
+		sourceColumn: MeetingID
+
+		annotation SummarizationSetBy = Automatic
+
+	column FollowUpActionID
+		dataType: string
+		lineageTag: af270396-85ac-50c2-bd48-3e5bd04374e2
+		summarizeBy: none
+		sourceColumn: FollowUpActionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: bbed4cd5-1b21-5794-afb9-84020ae4fa82
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: 3adbc550-d874-57a2-87fb-d98511f3df1e
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: f6d3d377-a21d-5ec4-ba3b-8ca764e6db92
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: 90e0b18c-8a62-5fb6-8efe-e62f3a43b4df
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 71ab0cd9-9dce-530c-a83d-d4641feaa483
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9ba5657e-ed14-57b7-a210-8d2f17c36f9b
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Feedback = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblFeedback"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"FeedbackID", "text"}, {"FeedbackType", "text"}, {"Description", "text"}, {"DepartmentID", "text"},
+				                 {"OwnerID", "text"}, {"MeetingID", "text"}, {"FollowUpActionID", "text"}},
+				        Required = {"FeedbackID", "FeedbackType", "Description", "MeetingID"},
+				        Allowed = {{"FeedbackType", fnListValues("FeedbackType")}, {"MeetingID", Meetings[MeetingID]},
+				                   {"DepartmentID", Departments[DepartmentID]}, {"OwnerID", Employees[EmployeeID]},
+				                   {"FollowUpActionID", Actions[ActionID]}},
+				        Key = {"FeedbackID"}
+				    ])
+				in
+				    Validated
+
+	annotation PBI_ResultType = Table

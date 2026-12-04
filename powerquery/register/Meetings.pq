@@ -1,4 +1,5 @@
-// WORMeetings: one row per weekly meeting. Adds WeekStart (Monday) and PreviousMeetingID.
+// WORMeetings: one row per weekly meeting. Adds WeekStart (Monday), KPIWeekStart and PreviousMeetingID.
+// KPIWeekStart = the KPI week this meeting reviews: WeekStart minus Settings[KPIReportingWeekOffset] weeks.
 let
     Source = fnReadTable(RegisterPath, "tblMeetings"),
     Validated = fnValidate(Source, [
@@ -9,11 +10,14 @@ let
     ]),
     WithWeek = Table.AddColumn(Validated, "WeekStart", each
         if [MeetingDate] = null then null else Date.StartOfWeek([MeetingDate], Day.Monday), type nullable date),
+    Offset = try Number.From(fnSetting("KPIReportingWeekOffset") ?? 1) otherwise 1,
+    WithKPIWeek = Table.AddColumn(WithWeek, "KPIWeekStart", each
+        if [WeekStart] = null then null else Date.AddDays([WeekStart], -7 * Offset), type nullable date),
     // Previous meeting = the latest earlier meeting by date (any status except Cancelled)
     Held = List.Buffer(Table.ToRecords(Table.SelectColumns(
         Table.SelectRows(WithWeek, each [MeetingDate] <> null and [Status] <> "Cancelled"),
         {"MeetingID", "MeetingDate"}))),
-    WithPrevious = Table.AddColumn(WithWeek, "PreviousMeetingID", (r) =>
+    WithPrevious = Table.AddColumn(WithKPIWeek, "PreviousMeetingID", (r) =>
         let
             Earlier = List.Select(Held, each r[MeetingDate] <> null and _[MeetingDate] < r[MeetingDate]),
             Latest = if List.IsEmpty(Earlier) then null else List.Last(List.Sort(Earlier, each _[MeetingDate]))

@@ -6,7 +6,8 @@ let
         {Lists, "tblLists"}, {Departments, "tblDepartments"}, {Employees, "tblEmployees"},
         {Meetings, "tblMeetings"}, {Agenda, "tblAgenda"}, {Actions, "tblActions"},
         {ActionUpdates, "tblActionUpdates"}, {Escalations, "tblEscalations"}, {Priorities, "tblPriorities"},
-        {Decisions, "tblDecisions"}, {Recognition, "tblRecognition"}, {Feedback, "tblFeedback"}
+        {Decisions, "tblDecisions"}, {Recognition, "tblRecognition"}, {Feedback, "tblFeedback"},
+        {KPIs, "tblKPIs"}, {KPIThresholds, "tblKPIThresholds"}, {KPIActuals, "tblKPIActuals"}
     },
     Logs = List.Transform(Sources, each fnImportLog(_{0}, RegisterPath, _{1})),
     Combined = Table.Combine(Logs)

@@ -1,0 +1,134 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p5_escalations",
+  "position": {
+    "x": 780,
+    "y": 280,
+    "z": 31,
+    "width": 490,
+    "height": 430,
+    "tabOrder": 31
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Escalations"
+                    }
+                  },
+                  "Property": "EscalationID"
+                }
+              },
+              "queryRef": "Escalations.EscalationID",
+              "nativeQueryRef": "EscalationID",
+              "displayName": "ID"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Escalations"
+                    }
+                  },
+                  "Property": "EventDate"
+                }
+              },
+              "queryRef": "Escalations.EventDate",
+              "nativeQueryRef": "EventDate",
+              "displayName": "Date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Escalations"
+                    }
+                  },
+                  "Property": "CurrentLevel"
+                }
+              },
+              "queryRef": "Escalations.CurrentLevel",
+              "nativeQueryRef": "CurrentLevel",
+              "displayName": "Level"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Escalations"
+                    }
+                  },
+                  "Property": "Status"
+                }
+              },
+              "queryRef": "Escalations.Status",
+              "nativeQueryRef": "Status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Escalations"
+                    }
+                  },
+                  "Property": "RequiredDecision"
+                }
+              },
+              "queryRef": "Escalations.RequiredDecision",
+              "nativeQueryRef": "RequiredDecision",
+              "displayName": "Decision needed"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Escalation history (all events)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,228 @@
+/// Escalations: append-only event log. Every level change (up or down) is a new row with the same EscalationID and a new EventDate. History is never edited.
+table Escalations
+	lineageTag: 91dbf5d2-9795-5ee0-adf0-027d977795fd
+
+	column EscalationID
+		dataType: string
+		lineageTag: 7012011d-05d4-59ea-8a63-21e46d7d7188
+		summarizeBy: none
+		sourceColumn: EscalationID
+
+		annotation SummarizationSetBy = Automatic
+
+	column EventDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 609aed85-03be-54c7-a30e-390f79fbff60
+		summarizeBy: none
+		sourceColumn: EventDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column RelatedActionID
+		dataType: string
+		lineageTag: aebf84ec-a1a2-5d37-b3e8-6f55c064d77b
+		summarizeBy: none
+		sourceColumn: RelatedActionID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceModule
+		dataType: string
+		lineageTag: 4ba960b0-6052-5e8e-b862-af5fa9b93334
+		summarizeBy: none
+		sourceColumn: SourceModule
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRecordID
+		dataType: string
+		lineageTag: 7e4634de-a0c9-5a64-942b-18099a457740
+		summarizeBy: none
+		sourceColumn: SourceRecordID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceDepartmentID
+		dataType: string
+		lineageTag: 94ddc106-8eee-58bf-be35-542b9344d27a
+		summarizeBy: none
+		sourceColumn: SourceDepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column PreviousLevel
+		dataType: int64
+		formatString: 0
+		lineageTag: 005af2dd-8973-5d9f-8c4f-df2f3d0f9e49
+		summarizeBy: none
+		sourceColumn: PreviousLevel
+
+		annotation SummarizationSetBy = Automatic
+
+	column CurrentLevel
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f7231c0-3333-5e48-85a5-6405eeb6955a
+		summarizeBy: none
+		sourceColumn: CurrentLevel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Reason
+		dataType: string
+		lineageTag: 667e6d37-796d-5bbb-878f-1ccc001d4484
+		summarizeBy: none
+		sourceColumn: Reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column EscalationDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 70b1f719-61fe-5aef-ab12-92924123e0f7
+		summarizeBy: none
+		sourceColumn: EscalationDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DecisionOwnerID
+		dataType: string
+		lineageTag: e76b423d-c46e-515d-aa23-3365d088d919
+		summarizeBy: none
+		sourceColumn: DecisionOwnerID
+
+		annotation SummarizationSetBy = Automatic
+
+	column RequiredDecision
+		dataType: string
+		lineageTag: 85ad4f9e-261e-52db-92c5-f774bf5fff80
+		summarizeBy: none
+		sourceColumn: RequiredDecision
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 3c39c415-18c4-504b-adae-7027899bfd5b
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column DeEscalationDate
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 61443728-affc-5baf-8bac-bff55dd13ee4
+		summarizeBy: none
+		sourceColumn: DeEscalationDate
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MeetingID
+		dataType: string
+		lineageTag: 16bc4cb6-45da-5c30-9617-d73445f81173
+		summarizeBy: none
+		sourceColumn: MeetingID
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: 2542b9be-5041-51e2-a02c-486395e6ab84
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: 7861a06e-4626-5e75-b147-23dd7e43a2c1
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: b772190b-58f4-58bd-a7f8-6d8debd3bccc
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: d8841c85-a1d1-5dc9-bc7e-c4a1e00412ad
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: cf691715-483d-5e56-b0b4-8366f382649c
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 10075001-6000-55ca-8fe5-4a8af72c8b5e
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsClosed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9326b7c6-d78f-5a0a-899f-6c110599725e
+		summarizeBy: none
+		sourceColumn: IsClosed
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Escalations = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblEscalations"),
+				    Validated = fnValidate(Source, [
+				        Types = {
+				            {"EscalationID", "text"}, {"EventDate", "date"}, {"RelatedActionID", "text"}, {"SourceModule", "text"},
+				            {"SourceRecordID", "text"}, {"SourceDepartmentID", "text"}, {"PreviousLevel", "int"}, {"CurrentLevel", "int"},
+				            {"Reason", "text"}, {"EscalationDate", "date"}, {"DecisionOwnerID", "text"}, {"RequiredDecision", "text"},
+				            {"Status", "text"}, {"DeEscalationDate", "date"}, {"MeetingID", "text"}
+				        },
+				        Required = {"EscalationID", "EventDate", "SourceModule", "CurrentLevel", "Reason", "EscalationDate", "Status"},
+				        Allowed = {
+				            {"Status", fnListValues("EscalationStatus")}, {"SourceModule", fnListValues("SourceModule")},
+				            {"RelatedActionID", Actions[ActionID]}, {"SourceDepartmentID", Departments[DepartmentID]},
+				            {"DecisionOwnerID", Employees[EmployeeID]}, {"MeetingID", Meetings[MeetingID]}
+				        },
+				        Key = {"EscalationID", "EventDate"},
+				        DateOrder = {{"EscalationDate", "EventDate"}, {"EscalationDate", "DeEscalationDate"}}
+				    ]),
+				    Closed = fnClosedValues("EscalationStatus"),
+				    WithClosed = Table.AddColumn(Validated, "IsClosed", each
+				        [Status] <> null and List.Contains(Closed, [Status], Comparer.OrdinalIgnoreCase), type logical),
+				    RuleDeEsc = fnAddIssue(WithClosed, each [IsClosed] and [DeEscalationDate] = null,
+				        "DeEscalationDate is required when the escalation is de-escalated or closed")
+				in
+				    RuleDeEsc
+
+	annotation PBI_ResultType = Table

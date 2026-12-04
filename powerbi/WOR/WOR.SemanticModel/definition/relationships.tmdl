@@ -1,0 +1,69 @@
+relationship b4973a45-6b00-526a-b45a-cb50b8befb79
+	fromColumn: Priorities.MeetingID
+	toColumn: Meetings.MeetingID
+
+relationship d212c275-1f82-599e-a79f-795d80a65857
+	fromColumn: Decisions.MeetingID
+	toColumn: Meetings.MeetingID
+
+relationship 576c5017-59b9-5cc9-b2f0-2978802aff2f
+	fromColumn: Recognition.MeetingID
+	toColumn: Meetings.MeetingID
+
+relationship 753ad023-b872-5583-82f9-805fcebb4840
+	fromColumn: Feedback.MeetingID
+	toColumn: Meetings.MeetingID
+
+relationship fc30b803-269f-5fb3-abc1-d3e50adfa130
+	fromColumn: Decisions.SectionNo
+	toColumn: Agenda.SectionNo
+
+relationship a900ff57-e09a-57cb-aa77-9c6468c06816
+	fromColumn: Actions.OwnerID
+	toColumn: Employees.EmployeeID
+
+relationship 410dedb8-91d7-5304-a6e7-f8713a3e392c
+	fromColumn: Actions.DepartmentID
+	toColumn: Departments.DepartmentID
+
+relationship d5c9e527-79c4-5d32-85d2-73fa10a33e74
+	fromColumn: ActionUpdates.ActionID
+	toColumn: Actions.ActionID
+
+relationship f0f89fcd-4c2a-592c-b8d0-cadc851298af
+	isActive: false
+	fromColumn: Escalations.RelatedActionID
+	toColumn: Actions.ActionID
+
+relationship 7998e988-16d3-5fc7-bd54-925fb3604c81
+	isActive: false
+	fromColumn: Actions.MeetingID
+	toColumn: Meetings.MeetingID
+
+relationship 8c6c1479-be50-53d4-8247-075571f11499
+	isActive: false
+	fromColumn: Escalations.MeetingID
+	toColumn: Meetings.MeetingID
+
+relationship f6c3675d-9548-54dd-b605-37f3b0c5fc50
+	isActive: false
+	fromColumn: Employees.DepartmentID
+	toColumn: Departments.DepartmentID
+
+relationship 0a54e69a-3fc7-5bfd-a347-00b7cb3cb092
+	fromColumn: KPIActuals.KPICode
+	toColumn: KPIs.KPICode
+
+relationship 79903df7-8be2-5351-a9b8-1a08b0db76e4
+	fromColumn: KPIThresholds.KPICode
+	toColumn: KPIs.KPICode
+
+relationship c2c11d30-1368-52c0-94a7-27d70e16425c
+	isActive: false
+	fromColumn: KPIs.OwnerID
+	toColumn: Employees.EmployeeID
+
+relationship 1b251ddf-c2e4-5681-9d25-4f20f86a4c9a
+	isActive: false
+	fromColumn: KPIs.DepartmentID
+	toColumn: Departments.DepartmentID

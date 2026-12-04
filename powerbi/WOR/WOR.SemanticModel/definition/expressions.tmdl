@@ -1,0 +1,304 @@
+expression RegisterPath = "C:\Users\User\Documents\WOR\WOR_Register_TEST.xlsx" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: da10cb11-d405-5554-8d61-4d0f8cbe0d5a
+
+	annotation PBI_ResultType = Text
+
+/// fnGetWorkbook: open an Excel workbook read-only and return its navigation table. This is the ONLY place that knows where files are stored. To move the files to SharePoint/OneDrive later, change this function only (e.g. SharePoint.Files + filter on [Name]); every other query stays the same.
+expression fnGetWorkbook =
+		(path as text) as table =>
+		let
+		    Source = Excel.Workbook(File.Contents(path), null, true)
+		in
+		    Source
+	lineageTag: e7521f12-831c-5e3d-b5e6-e42657fbf6fc
+
+	annotation PBI_ResultType = Function
+
+/// fnReadTable: load one Excel table (ListObject) and tag every row with its origin. - Keeps the raw values (no typing, no business logic): this is the staging layer. - Adds SourceFile, SourceTable, SourceRow (Excel row number; tables start at A1) and ImportTimestamp. - Drops only completely empty rows (e.g. the blank first row of a new table), never partial records. - Fails the refresh with a clear message if the table does not exist.
+expression fnReadTable =
+		(path as text, tableName as text) as table =>
+		let
+		    Book = fnGetWorkbook(path),
+		    Matches = Table.SelectRows(Book, each [Kind] = "Table" and [Name] = tableName),
+		    Data =
+		        if Table.IsEmpty(Matches)
+		        then error Error.Record("WOR.MissingTable", "Table '" & tableName & "' was not found in " & path)
+		        else Matches{0}[Data],
+		    Indexed = Table.AddIndexColumn(Data, "SourceRow", 2, 1, Int64.Type),
+		    NonBlank = Table.SelectRows(
+		        Indexed,
+		        each not List.IsEmpty(
+		            List.Select(
+		                Record.FieldValues(Record.RemoveFields(_, "SourceRow")),
+		                (v) => v <> null and not (v is text and Text.Trim(v) = "")
+		            )
+		        )
+		    ),
+		    Now = DateTime.LocalNow(),
+		    WithFile = Table.AddColumn(NonBlank, "SourceFile", each path, type text),
+		    WithTable = Table.AddColumn(WithFile, "SourceTable", each tableName, type text),
+		    WithTimestamp = Table.AddColumn(WithTable, "ImportTimestamp", each Now, type datetime)
+		in
+		    WithTimestamp
+	lineageTag: 2379cb33-9695-5482-9764-eba3a3252312
+
+	annotation PBI_ResultType = Function
+
+/// fnValidate: type the columns and apply data quality rules WITHOUT dropping rows. Adds two columns: Issues (text, "" when clean) and IsValid (logical).  rules is a record with any of these fields: Types    = {{"Column", "text" | "date" | "number" | "int" | "time"}, ...} Required = {"Column", ...}                         mandatory fields Allowed  = {{"Column", listOfAllowedValues}, ...}  case-insensitive; blanks are not checked Key      = {"Column", ...}                         duplicate detection on this key DateOrder= {{"EarlierDate", "LaterDate"}, ...}     later must not be before earlier  A value that cannot be converted to its type becomes null and the original text is reported.
+expression fnValidate =
+		(tbl as table, rules as record) as table =>
+		let
+		    Types = Record.FieldOrDefault(rules, "Types", {}),
+		    Required = Record.FieldOrDefault(rules, "Required", {}),
+		    Allowed = Record.FieldOrDefault(rules, "Allowed", {}),
+		    Key = Record.FieldOrDefault(rules, "Key", {}),
+		    DateOrder = Record.FieldOrDefault(rules, "DateOrder", {}),
+
+		    IsBlank = (v) => v = null or (v is text and Text.Trim(v) = ""),
+		    Convert = (v, t as text) =>
+		        if IsBlank(v) then null
+		        else if t = "date" then
+		            (if v is date then v
+		             else if v is datetime then DateTime.Date(v)
+		             else if v is number then Date.From(v)
+		             else Date.FromText(Text.Trim(Text.From(v))))
+		        else if t = "number" then Number.From(v)
+		        else if t = "int" then
+		            (let n = Number.From(v) in if n = Number.Round(n, 0) then Int64.From(n) else error "not a whole number")
+		        else if t = "time" then Time.From(v)
+		        else Text.Trim(Text.From(v)),
+		    TypeOf = (t as text) as type =>
+		        if t = "date" then type nullable date
+		        else if t = "number" then type nullable number
+		        else if t = "int" then Int64.Type
+		        else if t = "time" then type nullable time
+		        else type nullable text,
+		    Show = (v) => try Text.From(v) otherwise "?",
+
+		    RuleColumns = List.Distinct(
+		        List.Transform(Types, each _{0}) & Required & List.Transform(Allowed, each _{0}) & Key & List.Combine(DateOrder)
+		    ),
+		    Missing = List.Difference(RuleColumns, Table.ColumnNames(tbl)),
+		    Checked =
+		        if List.IsEmpty(Missing) then tbl
+		        else error Error.Record("WOR.MissingColumns", "Missing columns: " & Text.Combine(Missing, ", ")),
+
+		    // 1. Type errors, captured on the raw values
+		    WithTypeIssues = Table.AddColumn(Checked, "__TypeIssues", (r) =>
+		        List.RemoveNulls(List.Transform(Types, (t) =>
+		            let v = Record.Field(r, t{0}), res = try Convert(v, t{1})
+		            in if res[HasError] then t{0} & " is not a valid " & t{1} & " ('" & Show(v) & "')" else null))),
+
+		    // 2. Convert to typed columns
+		    Converted = Table.TransformColumns(
+		        WithTypeIssues,
+		        List.Transform(Types, (t) => {t{0}, (v) => try Convert(v, t{1}) otherwise null, TypeOf(t{1})})
+		    ),
+
+		    // 3. Duplicate keys
+		    KeyText = (r) =>
+		        if List.IsEmpty(Key) then null
+		        else Text.Combine(List.Transform(Key, (k) => let v = Record.Field(r, k) in if v = null then "" else Show(v)), "|"),
+		    WithKey = Table.AddColumn(Converted, "__Key", each KeyText(_), type nullable text),
+		    DuplicateKeys =
+		        if List.IsEmpty(Key) then {}
+		        else List.Buffer(
+		            Table.SelectRows(
+		                Table.Group(WithKey, {"__Key"}, {{"__n", Table.RowCount, Int64.Type}}),
+		                each [__n] > 1 and [__Key] <> null and Text.Remove([__Key], "|") <> ""
+		            )[__Key]
+		        ),
+
+		    // 4. Row rules
+		    WithIssues = Table.AddColumn(WithKey, "Issues", (r) =>
+		        let
+		            req = List.Transform(List.Select(Required, (c) => IsBlank(Record.Field(r, c))), (c) => c & " is required"),
+		            notAllowed = List.RemoveNulls(List.Transform(Allowed, (a) =>
+		                let v = Record.Field(r, a{0}) in
+		                if IsBlank(v) or List.Contains(List.Transform(a{1}, Show), Show(v), Comparer.OrdinalIgnoreCase) then null
+		                else a{0} & " value '" & Show(v) & "' is not in the allowed list")),
+		            dup = if r[__Key] <> null and List.Contains(DuplicateKeys, r[__Key])
+		                  then {"Duplicate " & Text.Combine(Key, "+") & " '" & r[__Key] & "'"} else {},
+		            order = List.RemoveNulls(List.Transform(DateOrder, (d) =>
+		                let a = Record.Field(r, d{0}), b = Record.Field(r, d{1}) in
+		                if a <> null and b <> null and b < a then d{1} & " is before " & d{0} else null)),
+		            all = r[__TypeIssues] & req & notAllowed & dup & order
+		        in
+		            Text.Combine(all, "; "), type text),
+		    WithValid = Table.AddColumn(WithIssues, "IsValid", each [Issues] = "", type logical),
+		    Result = Table.RemoveColumns(WithValid, {"__TypeIssues", "__Key"})
+		in
+		    Result
+	lineageTag: 8688be45-cfa1-5645-bb0e-0eb59b3f42b8
+
+	annotation PBI_ResultType = Function
+
+/// fnAddIssue: add a table-specific rule on top of fnValidate. condition is a function (row) => logical that returns true when the row is wrong (a null result counts as "not wrong"). Usage: fnAddIssue(tbl, each [IsClosed] and [CompletionDate] = null, "CompletionDate is required when closed")
+expression fnAddIssue =
+		(tbl as table, condition as function, message as text) as table =>
+		let
+		    WithNew = Table.AddColumn(tbl, "__Issues", each
+		        if (try condition(_) otherwise false) = true
+		        then (if [Issues] = "" then message else [Issues] & "; " & message)
+		        else [Issues], type text),
+		    Removed = Table.RemoveColumns(WithNew, {"Issues", "IsValid"}),
+		    Renamed = Table.RenameColumns(Removed, {{"__Issues", "Issues"}}),
+		    WithValid = Table.AddColumn(Renamed, "IsValid", each [Issues] = "", type logical)
+		in
+		    WithValid
+	lineageTag: c8e79bad-107d-5c6a-8ebe-73aceccef9b9
+
+	annotation PBI_ResultType = Function
+
+/// fnListValues: allowed values of one list from the register's Lists table.
+expression fnListValues =
+		(listName as text) as list =>
+		    List.Buffer(Table.SelectRows(Lists, each [ListName] = listName)[Value])
+	lineageTag: 54bb2e95-49dd-585f-95b5-c2efd2a4ec5c
+
+	annotation PBI_ResultType = Function
+
+/// fnClosedValues: values of a list that count as closed (IsClosed = "Yes" in the Lists table). This is the single place that defines "closed" for actions, escalations and priorities.
+expression fnClosedValues =
+		(listName as text) as list =>
+		    List.Buffer(
+		        Table.SelectRows(Lists, each [ListName] = listName and Text.Upper(Text.From([IsClosed] ?? "")) = "YES")[Value]
+		    )
+	lineageTag: aa973a47-19bf-5eb2-b942-8eef4404bae9
+
+	annotation PBI_ResultType = Function
+
+/// fnSetting: read one value from the register's Settings table (null if missing).
+expression fnSetting =
+		(key as text) as any =>
+		let
+		    Rows = Table.SelectRows(Settings, each [Key] = key)
+		in
+		    if Table.IsEmpty(Rows) then null else Rows{0}[Value]
+	lineageTag: 417a9816-b303-5fe3-9d2f-256e9644434d
+
+	annotation PBI_ResultType = Function
+
+/// fnIssues: the flagged rows of a validated table, in the ValidationIssues layout.
+expression fnIssues =
+		(validated as table) as table =>
+		let
+		    Flagged = Table.SelectRows(validated, each not [IsValid]),
+		    Selected = Table.SelectColumns(Flagged, {"SourceFile", "SourceTable", "SourceRow", "Issues"}),
+		    WithSeverity = Table.AddColumn(Selected, "Severity", each "Error", type text)
+		in
+		    WithSeverity
+	lineageTag: 2f85b622-93d0-5d60-a8e4-d45b5fc25418
+
+	annotation PBI_ResultType = Function
+
+/// fnImportLog: one DataImportLog row for a validated table. "RecordsRejected" counts flagged rows. Flagged rows are still loaded and shown with their issues; they are never silently discarded.
+expression fnImportLog =
+		(validated as table, sourceFile as text, sourceTable as text) as table =>
+		let
+		    Now = DateTime.LocalNow(),
+		    Processed = Table.RowCount(validated),
+		    Flagged = Table.RowCount(Table.SelectRows(validated, each not [IsValid])),
+		    Distinct = List.Distinct(List.Select(validated[Issues], each _ <> "")),
+		    Summary = Text.Combine(List.FirstN(Distinct, 5), " | ") & (if List.Count(Distinct) > 5 then " | ..." else ""),
+		    Row = #table(
+		        type table [
+		            ImportID = text, SourceFile = text, SourceTable = text, ImportTimestamp = datetime,
+		            RecordsProcessed = Int64.Type, RecordsAccepted = Int64.Type, RecordsRejected = Int64.Type,
+		            ErrorSummary = text, ImportStatus = text
+		        ],
+		        {{
+		            sourceTable & "-" & DateTime.ToText(Now, "yyyyMMddHHmmss"), sourceFile, sourceTable, Now,
+		            Processed, Processed - Flagged, Flagged,
+		            Summary, if Flagged = 0 then "OK" else "Loaded with issues"
+		        }}
+		    )
+		in
+		    Row
+	lineageTag: a36aa401-420d-500e-b2aa-0e4435dd8c33
+
+	annotation PBI_ResultType = Function
+
+/// Settings (tblSettings): key/value configuration. Not validated row-by-row; used by fnSetting.
+expression Settings =
+		let
+		    Source = fnReadTable(RegisterPath, "tblSettings"),
+		    Typed = Table.TransformColumnTypes(Source, {{"Key", type text}, {"Note", type text}})
+		in
+		    Typed
+	lineageTag: 5f63f46a-8d12-5424-9ca3-aaf2dd824363
+
+	annotation PBI_ResultType = Table
+
+/// chk_Agenda: agenda-level rules (exactly 8 sections numbered 1..8, durations add up to the meeting length).
+expression chk_Agenda =
+		let
+		    Length = try Number.From(fnSetting("MeetingLengthMin")) otherwise null,
+		    Count = Table.RowCount(Agenda),
+		    Numbers = List.Sort(List.RemoveNulls(Agenda[SectionNo])),
+		    Total = List.Sum(List.RemoveNulls(Agenda[DurationMin])) ?? 0,
+		    Problems = List.RemoveNulls({
+		        if Count <> 8 then "Agenda has " & Text.From(Count) & " sections; 8 are required" else null,
+		        if Numbers <> {1..8} then "Section numbers must be 1 to 8" else null,
+		        if Length = null then "Settings: MeetingLengthMin is not set"
+		        else if Total <> Length then "Section durations add up to " & Text.From(Total) & " min but MeetingLengthMin is " & Text.From(Length) & " min"
+		        else null
+		    }),
+		    Result = #table(
+		        type table [SourceFile = text, SourceTable = text, SourceRow = nullable Int64.Type, Issues = text, Severity = text],
+		        List.Transform(Problems, each {RegisterPath, "tblAgenda", null, _, "Error"})
+		    )
+		in
+		    Result
+	lineageTag: 19975c29-ff87-57c1-b5cf-cfab4a76b9dd
+
+	annotation PBI_ResultType = Table
+
+/// chk_Priorities: every held meeting must have exactly three priorities ranked 1, 2 and 3.
+expression chk_Priorities =
+		let
+		    HeldMeetings = Table.SelectRows(Meetings, each [Status] = "Held")[MeetingID],
+		    PerMeeting = List.Transform(HeldMeetings, (m) =>
+		        let
+		            Rows = Table.SelectRows(Priorities, each [MeetingID] = m),
+		            Ranks = List.Sort(List.RemoveNulls(Rows[Rank]))
+		        in
+		            if Table.RowCount(Rows) = 3 and Ranks = {1, 2, 3} then null
+		            else "Meeting " & m & " has " & Text.From(Table.RowCount(Rows)) & " priorities with ranks {"
+		                 & Text.Combine(List.Transform(Ranks, Text.From), ",") & "}; exactly 3 ranked 1, 2, 3 are required"),
+		    Problems = List.RemoveNulls(PerMeeting),
+		    Result = #table(
+		        type table [SourceFile = text, SourceTable = text, SourceRow = nullable Int64.Type, Issues = text, Severity = text],
+		        List.Transform(Problems, each {RegisterPath, "tblPriorities", null, _, "Error"})
+		    )
+		in
+		    Result
+	lineageTag: 57142430-40bf-5ab5-9a10-f15795e337af
+
+	annotation PBI_ResultType = Table
+
+/// chk_KPIs: KPI-level rules. - every Active KPI has a threshold row (Warning) - every Active KPI has a value for the KPI week of every held meeting (Warning) KPIs calculated in the report (KPIs[IsEnteredWeekly] = false) are excluded from the value check.
+expression chk_KPIs =
+		let
+		    Active = Table.SelectRows(KPIs, each [Status] = "Active" and [IsValid]),
+		    ValidThr = Table.SelectRows(KPIThresholds, each [IsValid])[KPICode],
+		    NoThreshold = List.Transform(
+		        List.Select(Active[KPICode], each not List.Contains(ValidThr, _)),
+		        each "Active KPI " & _ & " has no valid threshold row"),
+		    HeldWeeks = List.Distinct(List.RemoveNulls(Table.SelectRows(Meetings, each [Status] = "Held")[KPIWeekStart])),
+		    ValidActuals = Table.Buffer(Table.SelectRows(KPIActuals, each [IsValid])),
+		    Missing = List.Combine(List.Transform(
+		        Table.SelectRows(Active, each [IsEnteredWeekly])[KPICode], (k) =>
+		        List.Transform(
+		            List.Select(HeldWeeks, (w) => Table.IsEmpty(Table.SelectRows(ValidActuals, each [KPICode] = k and [WeekStart] = w))),
+		            (w) => "KPI " & k & " has no value for the week starting " & Date.ToText(w, "yyyy-MM-dd")))),
+		    Result = #table(
+		        type table [SourceFile = text, SourceTable = text, SourceRow = nullable Int64.Type, Issues = text, Severity = text],
+		        List.Transform(NoThreshold, each {RegisterPath, "tblKPIThresholds", null, _, "Warning"})
+		        & List.Transform(Missing, each {RegisterPath, "tblKPIActuals", null, _, "Warning"})
+		    )
+		in
+		    Result
+	lineageTag: 4790411a-a6ab-579c-9efc-9b8802a80e1b
+
+	annotation PBI_ResultType = Table

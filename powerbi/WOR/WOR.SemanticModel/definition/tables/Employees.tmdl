@@ -1,0 +1,105 @@
+/// Employees: owner reference data. Keep to names/roles; no unnecessary personal data.
+table Employees
+	lineageTag: 857a83d0-cf52-5779-9a2c-e325bc2508e1
+
+	column EmployeeID
+		dataType: string
+		lineageTag: 95576250-c8b2-58d1-9db8-c576a25aeb14
+		summarizeBy: none
+		sourceColumn: EmployeeID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DisplayName
+		dataType: string
+		lineageTag: fb512cc0-1afd-560d-8c5f-77d1e56c78a8
+		summarizeBy: none
+		sourceColumn: DisplayName
+
+		annotation SummarizationSetBy = Automatic
+
+	column DepartmentID
+		dataType: string
+		lineageTag: 0de2d67e-560b-56da-af4a-09095a5fd74e
+		summarizeBy: none
+		sourceColumn: DepartmentID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Active
+		dataType: string
+		lineageTag: a6fa577f-9962-58dc-a399-1dbe3f21eb10
+		summarizeBy: none
+		sourceColumn: Active
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: b1ac810a-c159-543f-a98d-e5cf6f4f8d6b
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: 8b4d3f81-3134-5ded-aa5f-ff7b550827db
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: 70bb2cd5-d5c6-5282-936a-f259be7067c9
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: e679445b-8860-5127-9782-6b9aeda433e2
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: e3d721f4-24de-5c2a-b2b0-c33536ffa22f
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e0741ab7-70e1-5d7f-936b-9b9310dea02b
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Employees = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblEmployees"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"EmployeeID", "text"}, {"DisplayName", "text"}, {"DepartmentID", "text"}, {"Active", "text"}},
+				        Required = {"EmployeeID", "DisplayName"},
+				        Allowed = {{"DepartmentID", Departments[DepartmentID]}, {"Active", fnListValues("YesNo")}},
+				        Key = {"EmployeeID"}
+				    ])
+				in
+				    Validated
+
+	annotation PBI_ResultType = Table

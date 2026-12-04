@@ -1,0 +1,120 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p7_log",
+  "position": {
+    "x": 780,
+    "y": 80,
+    "z": 12,
+    "width": 490,
+    "height": 330,
+    "tabOrder": 12
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DataImportLog"
+                    }
+                  },
+                  "Property": "SourceTable"
+                }
+              },
+              "queryRef": "DataImportLog.SourceTable",
+              "nativeQueryRef": "SourceTable",
+              "displayName": "Table"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DataImportLog"
+                    }
+                  },
+                  "Property": "RecordsProcessed"
+                }
+              },
+              "queryRef": "DataImportLog.RecordsProcessed",
+              "nativeQueryRef": "RecordsProcessed",
+              "displayName": "Rows"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DataImportLog"
+                    }
+                  },
+                  "Property": "RecordsRejected"
+                }
+              },
+              "queryRef": "DataImportLog.RecordsRejected",
+              "nativeQueryRef": "RecordsRejected",
+              "displayName": "With issues"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "DataImportLog"
+                    }
+                  },
+                  "Property": "ImportStatus"
+                }
+              },
+              "queryRef": "DataImportLog.ImportStatus",
+              "nativeQueryRef": "ImportStatus",
+              "displayName": "Status"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Import log (this refresh)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

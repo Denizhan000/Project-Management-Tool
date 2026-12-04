@@ -1,0 +1,97 @@
+/// Lists (tblLists): allowed values and which of them count as closed.
+table Lists
+	lineageTag: 60eae662-05cd-56ac-bf7a-0b56c1eb8936
+
+	column ListName
+		dataType: string
+		lineageTag: e4faf3c9-0c2a-5bf7-aa66-05aac8432f55
+		summarizeBy: none
+		sourceColumn: ListName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: string
+		lineageTag: ea2f0bcb-48a9-53d8-b5d7-cc9003ccb0f4
+		summarizeBy: none
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsClosed
+		dataType: string
+		lineageTag: fbd6dc30-2e36-5d6c-8aa5-176a41688ea8
+		summarizeBy: none
+		sourceColumn: IsClosed
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: e03e46f5-260b-562d-a0d1-92c53bd70d83
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: bb704831-5fa4-5bbd-8afd-bbff52f97049
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: 063e4253-d338-53d5-9494-601a4d6064f4
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: 597bf814-4a21-519b-a841-ad8b44e456b0
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 3a0f8a78-4281-5f73-8ba1-b47116180a56
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e9ca9901-1ef6-5c3b-a9bb-575e15eb7884
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Lists = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblLists"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"ListName", "text"}, {"Value", "text"}, {"IsClosed", "text"}},
+				        Required = {"ListName", "Value"},
+				        Allowed = {{"IsClosed", {"Yes", "No"}}},
+				        Key = {"ListName", "Value"}
+				    ])
+				in
+				    Validated
+
+	annotation PBI_ResultType = Table

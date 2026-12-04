@@ -17,6 +17,8 @@ from pathlib import Path
 import openpyxl
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_register_template import KPI_CATALOGUE  # noqa: E402
 TEMPLATE = ROOT / "templates" / "WOR_Register.xlsx"
 D = dt.date
 
@@ -38,7 +40,7 @@ ROWS = {
     ],
     "tblActions": [
         # ActionID, Title, Description, SourceModule, SourceRecordID, DepartmentID, OwnerID, Created, OrigDue, CurDue, Completion, Status, Priority, Comment, MeetingID
-        ["A-0001", "Test action overdue", None, "WOR", None, "TEST-ENG", "E01", D(2026, 11, 2), D(2026, 11, 20), D(2026, 11, 20), None, "Open", "High", None, "WOR-2026-W48"],
+        ["A-0001", "Test action overdue", None, "Engineering", "ENG-TEST-1", "TEST-ENG", "E01", D(2026, 11, 2), D(2026, 11, 20), D(2026, 11, 20), None, "Open", "High", None, "WOR-2026-W48"],
         ["A-0002", "Test action due this week", None, "SHE", "SHE-TEST-1", "TEST-SHE", "E02", D(2026, 11, 23), D(2026, 12, 1), D(2026, 12, 3), None, "In Progress", "Medium", "Due date moved", "WOR-2026-W48"],
         ["A-0003", "Test action completed", None, "Purchasing", "PO-TEST-1", "TEST-PUR", "E03", D(2026, 11, 10), D(2026, 11, 25), D(2026, 11, 25), D(2026, 11, 24), "Completed", "Low", None, "WOR-2026-W48"],
         ["A-0004", "Test action future", None, "WOR", None, "TEST-ENG", "E01", D(2026, 11, 30), D(2026, 12, 20), D(2026, 12, 20), None, "Open", "Medium", None, "WOR-2026-W49"],
@@ -68,6 +70,27 @@ ROWS = {
     ],
     "tblRecognition": [
         ["REC-001", D(2026, 11, 30), "Test team", "TEST-ENG", "Test recognition", "WOR-2026-W49"],
+    ],
+    # KPI catalogue: two KPIs switched to Active with a test owner; all values are made up.
+    "tblKPIs": [
+        list(k[:7]) + (["TEST-ENG", "E01"] if k[0] in ("ENG-S2", "ENG-S4") else [None, None]) + list(k[9:11])
+        + (["Active"] if k[0] in ("ENG-S2", "ENG-S4") else [k[11]])
+        for k in KPI_CATALOGUE
+    ],
+    "tblKPIThresholds": [
+        ["ENG-S2", D(2026, 11, 1), 90, 80, 70, "E01", "Test threshold"],
+        ["ENG-S2", D(2026, 11, 23), 95, 85, 75, "E01", "Test threshold raised (checks effective dating)"],
+        ["ENG-S4", D(2026, 11, 1), 0, 3, 5, "E01", "Test threshold"],
+    ],
+    "tblKPIActuals": [
+        ["ENG-S2", D(2026, 11, 9), 88, None, "E01", D(2026, 11, 13)],
+        ["ENG-S2", D(2026, 11, 16), 82, None, "E01", D(2026, 11, 20)],
+        ["ENG-S2", D(2026, 11, 23), 84, None, "E01", D(2026, 11, 27)],
+        ["ENG-S4", D(2026, 11, 9), 2, None, "E01", D(2026, 11, 13)],
+        ["ENG-S4", D(2026, 11, 16), 6, None, "E01", D(2026, 11, 20)],
+        # ENG-S4 for week 2026-11-23 is missing on purpose (completeness warning)
+        # broken on purpose: unknown KPI code
+        ["ENG-ZZ", D(2026, 11, 23), 1, "TEST broken row", "E01", D(2026, 11, 27)],
     ],
     "tblFeedback": [
         ["FB-001", "Support request", "Test feedback", "TEST-PUR", "E03", "WOR-2026-W49", "A-0004"],

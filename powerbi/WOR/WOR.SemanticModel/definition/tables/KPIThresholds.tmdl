@@ -1,0 +1,155 @@
+/// KPIThresholds: targets and thresholds, effective-dated. A change is a new row with a new EffectiveFrom, so past weeks keep the thresholds that applied at the time. Order rule: for "Higher is better", Target >= Warning >= Critical; for "Lower is better" the reverse.
+table KPIThresholds
+	lineageTag: a07024c1-f631-5ef9-8113-f3809d741b30
+
+	column KPICode
+		dataType: string
+		lineageTag: 79afd94a-e121-52d8-932a-27349ad38b9c
+		summarizeBy: none
+		sourceColumn: KPICode
+
+		annotation SummarizationSetBy = Automatic
+
+	column EffectiveFrom
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 549e2efb-93b2-57bc-8eeb-d56568a42cc6
+		summarizeBy: none
+		sourceColumn: EffectiveFrom
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Target
+		dataType: double
+		lineageTag: 9540d870-b392-5b2b-a7ff-a4b2336a908b
+		summarizeBy: none
+		sourceColumn: Target
+
+		annotation SummarizationSetBy = Automatic
+
+	column WarningThreshold
+		dataType: double
+		lineageTag: 73073e25-fb75-57dd-8be4-850c350a4b5d
+		summarizeBy: none
+		sourceColumn: WarningThreshold
+
+		annotation SummarizationSetBy = Automatic
+
+	column CriticalThreshold
+		dataType: double
+		lineageTag: 4c69e34e-b00f-5be7-bedc-2584420f95fe
+		summarizeBy: none
+		sourceColumn: CriticalThreshold
+
+		annotation SummarizationSetBy = Automatic
+
+	column ApprovedBy
+		dataType: string
+		lineageTag: 971f9a5c-3e91-5bbc-8e73-55147dd17c9d
+		summarizeBy: none
+		sourceColumn: ApprovedBy
+
+		annotation SummarizationSetBy = Automatic
+
+	column Comment
+		dataType: string
+		lineageTag: f20673c4-ec3a-53f2-bff8-83101b2ae110
+		summarizeBy: none
+		sourceColumn: Comment
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceRow
+		dataType: int64
+		formatString: 0
+		lineageTag: ba2fb723-72de-5f47-8c75-84fcee5a3be1
+		summarizeBy: none
+		sourceColumn: SourceRow
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceFile
+		dataType: string
+		isHidden
+		lineageTag: 17b996d0-ecfb-547a-8f20-b34d39916c9d
+		summarizeBy: none
+		sourceColumn: SourceFile
+
+		annotation SummarizationSetBy = Automatic
+
+	column SourceTable
+		dataType: string
+		isHidden
+		lineageTag: 79ff45ba-7e6a-508c-94f7-161b05d4265a
+		summarizeBy: none
+		sourceColumn: SourceTable
+
+		annotation SummarizationSetBy = Automatic
+
+	column ImportTimestamp
+		dataType: dateTime
+		formatString: General Date
+		isHidden
+		lineageTag: 50920904-6e08-5ae1-9bab-9e37451ce051
+		summarizeBy: none
+		sourceColumn: ImportTimestamp
+
+		annotation SummarizationSetBy = Automatic
+
+	column Issues
+		dataType: string
+		lineageTag: 2d9ca23a-8f62-5902-baca-1c4b10d0eac8
+		summarizeBy: none
+		sourceColumn: Issues
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsValid
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: e90e3952-f726-53e2-9423-6f4817debbe7
+		summarizeBy: none
+		sourceColumn: IsValid
+
+		annotation SummarizationSetBy = Automatic
+
+	column Direction
+		dataType: string
+		lineageTag: 6f8d2d41-1060-5bfe-8578-aa63ff8f50e1
+		summarizeBy: none
+		sourceColumn: Direction
+
+		annotation SummarizationSetBy = Automatic
+
+	partition KPIThresholds = m
+		mode: import
+		source =
+				let
+				    Source = fnReadTable(RegisterPath, "tblKPIThresholds"),
+				    Validated = fnValidate(Source, [
+				        Types = {{"KPICode", "text"}, {"EffectiveFrom", "date"}, {"Target", "number"}, {"WarningThreshold", "number"},
+				                 {"CriticalThreshold", "number"}, {"ApprovedBy", "text"}, {"Comment", "text"}},
+				        Required = {"KPICode", "EffectiveFrom", "Target"},
+				        Allowed = {{"KPICode", KPIs[KPICode]}, {"ApprovedBy", Employees[EmployeeID]}},
+				        Key = {"KPICode", "EffectiveFrom"}
+				    ]),
+				    Directions = Table.Buffer(Table.SelectColumns(KPIs, {"KPICode", "Direction"})),
+				    WithDirection = Table.AddColumn(Validated, "Direction", (r) =>
+				        let m = Table.SelectRows(Directions, each [KPICode] = r[KPICode]) in
+				        if Table.IsEmpty(m) then null else m{0}[Direction], type nullable text),
+				    RulePair = fnAddIssue(WithDirection, each ([WarningThreshold] = null) <> ([CriticalThreshold] = null),
+				        "WarningThreshold and CriticalThreshold must both be set or both be empty"),
+				    RuleInfo = fnAddIssue(RulePair, each [Direction] = "Information only" and [WarningThreshold] <> null,
+				        "Information-only KPIs have no warning or critical thresholds"),
+				    RuleHigher = fnAddIssue(RuleInfo, each [Direction] = "Higher is better" and [WarningThreshold] <> null
+				        and not ([Target] >= [WarningThreshold] and [WarningThreshold] >= [CriticalThreshold]),
+				        "For 'Higher is better' the order must be Target >= WarningThreshold >= CriticalThreshold"),
+				    RuleLower = fnAddIssue(RuleHigher, each [Direction] = "Lower is better" and [WarningThreshold] <> null
+				        and not ([Target] <= [WarningThreshold] and [WarningThreshold] <= [CriticalThreshold]),
+				        "For 'Lower is better' the order must be Target <= WarningThreshold <= CriticalThreshold")
+				in
+				    RuleLower
+
+	annotation PBI_ResultType = Table
