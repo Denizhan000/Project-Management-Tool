@@ -119,6 +119,13 @@ def table(page: str, name: str, x, y, w, h, z, projections: list[dict], label: s
     return container(f"{page}_{name}", x, y, w, h, z, vis, filters)
 
 
+def bar(page: str, name: str, x, y, w, h, z, category: dict, values: list[dict], label: str) -> dict:
+    return container(f"{page}_{name}", x, y, w, h, z, {
+        "visualType": "clusteredBarChart",
+        "query": {"queryState": {"Category": {"projections": [category]}, "Y": {"projections": values}}},
+        "visualContainerObjects": title(label)})
+
+
 def status_colour(metadata_ref: str) -> dict:
     """Background colour of one table column from the KPI Status Color measure."""
     return {"values": [{"properties": {"backColor": {"solid": {"color": {"expr": {"Measure": {
@@ -209,7 +216,7 @@ def page_actions():
                         ("Escalations Awaiting Decision", "Awaiting decision"),
                         ("Escalations New This Week", "New this week"),
                         ("Escalations De-escalated This Week", "De-escalated this week")], prefix="esc", z0=20)
-    v.append(table(p, "actions", 10, 280, 760, 430, 30, [
+    v.append(table(p, "actions", 10, 280, 760, 260, 30, [
         column("Actions", "ActionID", "ID"), column("Actions", "Title"), column("Actions", "SourceModule", "Source"),
         column("Employees", "DisplayName", "Owner"), column("Actions", "CurrentDueDate", "Due"),
         column("Actions", "Status"), measure("Action Is Overdue", "Overdue")],
@@ -226,6 +233,12 @@ def page_actions():
         column("Escalations", "CurrentLevel", "Level"), column("Escalations", "Status"),
         column("Escalations", "RequiredDecision", "Decision needed")],
         "Escalation history (all events)"))
+    # Spec 5 page 5: actions by department and by owner (open as of the meeting date)
+    for i, (tbl, col, lbl) in enumerate([("Departments", "DepartmentName", "department"),
+                                         ("Employees", "DisplayName", "owner")]):
+        v.append(bar(p, f"by{lbl[:4]}", 10 + i * 385, 550, 375, 160, 32 + i, column(tbl, col, lbl.title()),
+                     [measure("Open Actions", "Open"), measure("Overdue Actions", "Overdue")],
+                     f"Open and overdue actions by {lbl}"))
     return {"name": "actions_escalations", "displayName": "5 Actions & Escalations", "visuals": v}
 
 
