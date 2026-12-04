@@ -1,6 +1,6 @@
 # Stage 9 – Acceptance test plan (Phase 1)
 
-**Status:** Draft. Automatic checks last run 2026-12-04 in Power BI Desktop: 43 of 43 PASS, and still 43 of 43 after a second refresh. Tests marked *Automated* run in Power BI Desktop with the made-up test register. Real-data tests wait for your files.
+**Status:** Draft. Automatic checks last run 2026-12-04 in Power BI Desktop: 53 of 53 PASS (after adding the EVM checks); earlier, 43 of 43 also passed after a second refresh. Tests marked *Automated* run in Power BI Desktop with the made-up test register. Real-data tests wait for your files.
 **Test data:** `WOR_Register_TEST.xlsx`, built by `tools/build_test_register.py`. Every row in it is made up, and every expected value below was worked out by hand from those rows.
 
 ## 1. How to run the automatic checks
@@ -19,7 +19,7 @@ Status: **Met (test data)** = passes with the test register, still to be repeate
 |---|---|---|---|
 | 1 | SHE data imported and refreshed reliably | Refresh twice against the real SHE workbook; row counts on the Data Quality page match the workbook | **Blocked**: SHE workbook (Q2) |
 | 2 | Purchasing data imported and refreshed reliably | Same, with the Purchasing workbook | **Blocked**: Purchasing workbook (Q3) |
-| 3 | Engineering KPIs defined and calculated with validated data | Automated: ENG-S2 actual 84, previous 82, change +2, Improving, Warning; ENG-S4 No data; W48 ENG-S4 Critical; ENG-X3 from the action tracker = 1 | **Met (test data)**. Real KPI list, owners and data **Blocked** (Q4, Q5) |
+| 3 | Engineering KPIs defined and calculated with validated data | Automated: ENG-S2 actual 84, previous 82, change +2, Improving, Warning; ENG-S4 No data; W48 ENG-S4 Critical; ENG-X3 from the action tracker = 1; EVM for two test projects: SPI 1.00, CPI 0.9375 (Warning), CV −20, EAC 1,600 for all projects, project 1 SPI 0.90, a project week without AC gives no index | **Met (test data)**. Real KPI list, owners and data **Blocked** (Q4, Q5) |
 | 4 | KPI targets and thresholds can be maintained | Automated: ENG-S2 target is 90 for W48 and 95 for W49, from two effective-dated threshold rows | **Met (test data)** |
 | 5 | Historical weekly KPI values preserved | Automated: a second value for ENG-S2 in week 9 Nov is planted; both rows are flagged and neither value is used, so no value is silently replaced. Past weeks keep the thresholds in force then (criterion 4) | **Met (test data)** |
 | 6 | Shared action tracker across sections | One Actions table with SourceModule SHE, Purchasing, Engineering, WOR. Automated: open/overdue counts overall, by department (TEST-ENG 3 open, 1 overdue) and by owner (E01 2 open) | **Met (test data)**. Links to SHE/Purchasing record IDs checked only for presence until those workbooks are mapped |

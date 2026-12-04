@@ -189,8 +189,9 @@ def page_kpis():
             "Category": {"projections": [column("Calendar", "WeekStart", "Week")]},
             "Y": {"projections": [measure("KPI Value To Date", "Value")]},
             "Series": {"projections": [column("KPIs", "KPICode", "KPI")]}}},
-        "visualContainerObjects": title("Weekly trend (values up to the KPI week)")},
-        filters=[in_filter("activeOnlyTrend", "KPIs", "Status", ["Active"])]))
+        "visualContainerObjects": title("Weekly trend · click a KPI in the table to see it alone (currency KPIs not shown)")},
+        filters=[in_filter("activeOnlyTrend", "KPIs", "Status", ["Active"]),
+                 in_filter("noCurrencyTrend", "KPIs", "Unit", ["%", "count", "ratio", "pp", "% or count", "days", "score"])]))
     v.append(table(p, "evm", 640, 450, 630, 260, 32, [
         column("EVM", "ProjectCode", "Project"), column("EVM", "ProjectName", "Name"),
         measure("EVM PV", "PV"), measure("EVM EV", "EV"), measure("EVM AC", "AC"),

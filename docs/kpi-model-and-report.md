@@ -36,6 +36,10 @@
 
 **Which week a meeting shows [Confirmed by you, 2026-12-04: offset 1].** `KPIReportingWeekOffset = 1` in Settings means a meeting shows the KPIs of the week before the meeting week (a Monday meeting reviews last week). Set it to 0 if the meeting reviews its own week.
 
+**KPIs selected on 2026-12-04** (Status = Active in the template): ENG-X3 Overdue Engineering Actions, ENG-S1 Milestone Achievement Rate, ENG-X7 High or Critical Risks Without a Current Response (new), and the EVM KPIs ENG-C1 to ENG-C5 for every project. ENG-S1 and ENG-X7 are typed weekly by their owner in KPIActuals until you confirm where engineering keeps milestone and risk data. Owners, departments and thresholds are still needed for each.
+
+**EVM (ENG-C1 to ENG-C5).** New register sheet **EVM**: one row per project per week with ProjectCode, ProjectName, WeekStart, PV, EV, AC (cumulative to date, from a cost-loaded baseline), BAC, EnteredBy, EnteredOn, Comment. `EVM.pq` is the only place the formulas live: SPI = EV/PV, CPI = EV/AC, SV = EV−PV, CV = EV−AC, EAC = BAC/CPI. A row with PV, EV or AC missing is flagged and gives no index; nothing is estimated. `KPIActuals.pq` adds one row per EVM KPI per week for all projects together (totals of the valid rows; EAC only when every project has a BAC), so these KPIs get the same thresholds, status, previous week and trend as the others. Typing a value for ENG-C1 to C5 or ENG-X3 in KPIActuals is flagged. Page 2 shows an "Earned value by project" table for the KPI week. A project register for investment management stays in Phase 2; ProjectCode here is only the label for the EVM breakdown.
+
 **ENG-X3 Overdue Engineering Actions** is calculated from the shared action tracker (actions with SourceModule = Engineering), so nobody types it. EVM KPIs (SPI, CPI, SV, CV, EAC) stay Proposed until a valid cost-loaded baseline exists (spec 4.3).
 
 ## 3. Report pages
