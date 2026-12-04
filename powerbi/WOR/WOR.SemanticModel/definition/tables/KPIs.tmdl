@@ -180,7 +180,7 @@ table KPIs
 				        "An active KPI needs an OwnerID and a DepartmentID"),
 				    // KPIs whose value the report calculates itself (not typed into KPIActuals).
 				    // This list is the only place that says so; chk_KPIs and the DAX measures read IsEnteredWeekly.
-				    CalculatedInReport = {"ENG-X3"},
+				    CalculatedInReport = {"ENG-X3", "ENG-C1", "ENG-C2", "ENG-C3", "ENG-C4", "ENG-C5"},  // ENG-C*: from the EVM sheet
 				    WithEntered = Table.AddColumn(RuleOwner, "IsEnteredWeekly", each not List.Contains(CalculatedInReport, [KPICode]), type logical)
 				in
 				    WithEntered

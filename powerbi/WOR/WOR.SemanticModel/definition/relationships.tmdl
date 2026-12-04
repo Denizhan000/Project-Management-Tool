@@ -72,6 +72,10 @@ relationship 579bdfde-db9f-5223-a900-868d362ca1e4
 	fromColumn: KPIActuals.WeekStart
 	toColumn: Calendar.Date
 
+relationship 0d713236-31cf-5105-a970-73b4dc62eaae
+	fromColumn: EVM.WeekStart
+	toColumn: Calendar.Date
+
 relationship 76fc308a-5ad4-55ed-aa5f-ec5eb95954ad
 	isActive: false
 	fromColumn: Actions.CompletionDate

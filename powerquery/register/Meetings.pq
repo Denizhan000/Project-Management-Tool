@@ -1,14 +1,18 @@
-// WORMeetings: one row per weekly meeting. Adds WeekStart (Monday), KPIWeekStart and PreviousMeetingID.
+// WORMeetings: one row per weekly meeting. FrozenOn (optional) = the date the meeting record was frozen. Adds WeekStart (Monday), KPIWeekStart and PreviousMeetingID.
 // KPIWeekStart = the KPI week this meeting reviews: WeekStart minus Settings[KPIReportingWeekOffset] weeks.
 let
     Source = fnReadTable(RegisterPath, "tblMeetings"),
     Validated = fnValidate(Source, [
-        Types = {{"MeetingID", "text"}, {"MeetingDate", "date"}, {"Chair", "text"}, {"Status", "text"}, {"Notes", "text"}},
+        Types = {{"MeetingID", "text"}, {"MeetingDate", "date"}, {"Chair", "text"}, {"Status", "text"}, {"Notes", "text"}, {"FrozenOn", "date"}},
         Required = {"MeetingID", "MeetingDate", "Status"},
         Allowed = {{"Status", fnListValues("MeetingStatus")}, {"Chair", Employees[EmployeeID]}},
-        Key = {"MeetingID"}
+        Key = {"MeetingID"},
+        DateOrder = {{"MeetingDate", "FrozenOn"}}
     ]),
-    WithWeek = Table.AddColumn(Validated, "WeekStart", each
+    // FrozenOn: the date the meeting's figures were frozen (see chk_Frozen). Only a held meeting can be frozen.
+    RuleFrozen = fnAddIssue(Validated, each [FrozenOn] <> null and [Status] <> "Held",
+        "FrozenOn is set but the meeting status is not Held"),
+    WithWeek = Table.AddColumn(RuleFrozen, "WeekStart", each
         if [MeetingDate] = null then null else Date.StartOfWeek([MeetingDate], Day.Monday), type nullable date),
     Offset = try Number.From(fnSetting("KPIReportingWeekOffset") ?? 1) otherwise 1,
     WithKPIWeek = Table.AddColumn(WithWeek, "KPIWeekStart", each

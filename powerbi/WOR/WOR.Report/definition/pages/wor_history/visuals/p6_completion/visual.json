@@ -3,10 +3,10 @@
   "name": "p6_completion",
   "position": {
     "x": 10,
-    "y": 300,
+    "y": 290,
     "z": 13,
     "width": 1260,
-    "height": 180,
+    "height": 200,
     "tabOrder": 13
   },
   "visual": {

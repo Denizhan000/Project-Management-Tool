@@ -1,0 +1,210 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "p2_evm",
+  "position": {
+    "x": 640,
+    "y": 450,
+    "z": 32,
+    "width": 630,
+    "height": 260,
+    "tabOrder": 32
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EVM"
+                    }
+                  },
+                  "Property": "ProjectCode"
+                }
+              },
+              "queryRef": "EVM.ProjectCode",
+              "nativeQueryRef": "ProjectCode",
+              "displayName": "Project"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "EVM"
+                    }
+                  },
+                  "Property": "ProjectName"
+                }
+              },
+              "queryRef": "EVM.ProjectName",
+              "nativeQueryRef": "ProjectName",
+              "displayName": "Name"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EVM PV"
+                }
+              },
+              "queryRef": "_Measures.EVM PV",
+              "nativeQueryRef": "EVM PV",
+              "displayName": "PV"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EVM EV"
+                }
+              },
+              "queryRef": "_Measures.EVM EV",
+              "nativeQueryRef": "EVM EV",
+              "displayName": "EV"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EVM AC"
+                }
+              },
+              "queryRef": "_Measures.EVM AC",
+              "nativeQueryRef": "EVM AC",
+              "displayName": "AC"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EVM SPI"
+                }
+              },
+              "queryRef": "_Measures.EVM SPI",
+              "nativeQueryRef": "EVM SPI",
+              "displayName": "SPI"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EVM CPI"
+                }
+              },
+              "queryRef": "_Measures.EVM CPI",
+              "nativeQueryRef": "EVM CPI",
+              "displayName": "CPI"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EVM SV"
+                }
+              },
+              "queryRef": "_Measures.EVM SV",
+              "nativeQueryRef": "EVM SV",
+              "displayName": "SV"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EVM CV"
+                }
+              },
+              "queryRef": "_Measures.EVM CV",
+              "nativeQueryRef": "EVM CV",
+              "displayName": "CV"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "EVM EAC"
+                }
+              },
+              "queryRef": "_Measures.EVM EAC",
+              "nativeQueryRef": "EVM EAC",
+              "displayName": "EAC"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "total": [
+        {
+          "properties": {
+            "totals": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Earned value by project (KPI week; blank = no valid EVM row)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

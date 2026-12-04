@@ -104,9 +104,10 @@ RETURN
         RETURN IF ( due < AsOf && ( ISBLANK ( done ) || done > AsOf ), 1, 0 )
     )
 
-// For trend charts with Calendar[WeekStart] on the axis (inactive relationships to Calendar)
+// For trend charts with Calendar[WeekStart] on the axis (inactive relationships to Calendar).
+// A closed action without a CompletionDate is a validation issue and is not counted.
 Actions Completed =
-CALCULATE ( COUNTROWS ( Actions ), USERELATIONSHIP ( Actions[CompletionDate], Calendar[Date] ), Actions[IsClosed] = TRUE () )
+CALCULATE ( COUNTROWS ( Actions ), USERELATIONSHIP ( Actions[CompletionDate], Calendar[Date] ), Actions[IsClosed] = TRUE (), NOT ISBLANK ( Actions[CompletionDate] ) )
 
 Actions Created =
 CALCULATE ( COUNTROWS ( Actions ), USERELATIONSHIP ( Actions[CreatedDate], Calendar[Date] ) )
@@ -197,6 +198,24 @@ Validation Issues = COUNTROWS ( ValidationIssues ) + 0
 Data Quality Status =
 IF ( [Validation Issues] = 0, "Data OK", [Validation Issues] & " data issue(s) – see Data Quality page" )
 
+// ---------- Source freshness ----------
+Last Refresh = MAX ( SourceFiles[RefreshedAt] )
+
+Register Last Saved = CALCULATE ( MAX ( SourceFiles[LastModified] ), SourceFiles[Source] = "WOR Register" )
+
+// Connected sources with a problem; SHE and Purchasing ("Not connected yet") are listed on page 7 only
+Sources Not OK = CALCULATE ( COUNTROWS ( SourceFiles ), SourceFiles[Status] <> "OK", SourceFiles[Status] <> "Not connected yet" ) + 0
+
+Data Freshness Label =
+"Refreshed " & FORMAT ( [Last Refresh], "dd mmm hh:nn" )
+    & " · register saved " & IF ( ISBLANK ( [Register Last Saved] ), "(file not found)", FORMAT ( [Register Last Saved], "dd mmm hh:nn" ) )
+    & IF ( [Sources Not OK] > 0, " · " & [Sources Not OK] & " source(s) not OK", "" )
+
+Meeting Frozen Label =
+VAR m = SELECTEDVALUE ( Meetings[MeetingID] )
+VAR f = CALCULATE ( MAX ( Meetings[FrozenOn] ), Meetings[MeetingID] = m )
+RETURN IF ( ISBLANK ( m ), BLANK (), IF ( ISBLANK ( f ), "Not frozen", "Frozen on " & FORMAT ( f, "dd mmm yyyy" ) ) )
+
 // =====================================================================================
 // Engineering KPIs (stage 5)
 // KPI status, thresholds in force, previous-week value and trend are decided in Power Query
@@ -281,5 +300,55 @@ KPI Target To Date =
 VAR w = [KPI Week]
 RETURN CALCULATE ( MAX ( KPIActuals[Target] ), KEEPFILTERS ( KPIActuals[WeekStart] <= w ), KPIActuals[IsValid] = TRUE () )
 
-// ENG-X3: calculated from the shared action tracker (same rule as Overdue Actions)
-Overdue Engineering Actions = CALCULATE ( [Overdue Actions], Actions[SourceModule] = "Engineering" )
+// ENG-X3: calculated from the shared action tracker (same rule as Overdue Actions).
+// Counts actions of the Engineering department (Settings[EngineeringDepartmentID]), whatever WOR section
+// they came from: the action's DepartmentID, or the owner's department when it is empty (Actions.pq).
+// Blank when the setting is empty, so the KPI shows "No data" instead of a wrong zero.
+Overdue Engineering Actions =
+IF (
+    ISEMPTY ( FILTER ( ALL ( Actions[IsEngineering] ), Actions[IsEngineering] = TRUE () ) ),
+    BLANK (),
+    CALCULATE ( [Overdue Actions], Actions[IsEngineering] = TRUE () )
+)
+
+// =====================================================================================
+// EVM by project (ENG-C1..C5 breakdown). The formulas live in Power Query (EVM.pq); these
+// measures only read the values for the KPI week of the selected meeting. Use with
+// EVM[ProjectCode] on rows. A week with missing PV, EV or AC is flagged and shows blank.
+// =====================================================================================
+
+EVM PV =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[PV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM EV =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[EV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM AC =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[AC] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM BAC =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[BAC] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM SPI =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[SPI] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM CPI =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[CPI] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM SV =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[SV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM CV =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[CV] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )
+
+EVM EAC =
+VAR w = [KPI Week]
+RETURN CALCULATE ( MAX ( EVM[EAC] ), EVM[WeekStart] = w, EVM[IsValid] = TRUE () )

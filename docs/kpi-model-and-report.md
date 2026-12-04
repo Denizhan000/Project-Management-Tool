@@ -23,7 +23,7 @@
 
 **Weekly values** (append-only). One row per KPI per week: KPICode, WeekStart (a Monday), ActualValue, Comment, EnteredBy, EnteredOn. A second row for the same KPI and week is flagged as a duplicate, so history cannot be overwritten silently.
 
-**Status rule [Proposal, please confirm].** Decided in one place only, `KPIActuals.pq`:
+**Status rule [Confirmed by you, 2026-12-04].** Decided in one place only, `KPIActuals.pq`:
 
 | Status | When |
 |---|---|
@@ -34,9 +34,13 @@
 
 "Worse" means lower for "Higher is better" KPIs and higher for "Lower is better" KPIs. The Target is shown next to each value, and a separate `TargetMet` column says whether it was reached. Previous-week value, change and trend (Improving / Worsening) are calculated the same way.
 
-**Which week a meeting shows [Proposal, please confirm].** `KPIReportingWeekOffset = 1` in Settings means a meeting shows the KPIs of the week before the meeting week (a Monday meeting reviews last week). Set it to 0 if the meeting reviews its own week.
+**Which week a meeting shows [Confirmed by you, 2026-12-04: offset 1].** `KPIReportingWeekOffset = 1` in Settings means a meeting shows the KPIs of the week before the meeting week (a Monday meeting reviews last week). Set it to 0 if the meeting reviews its own week.
 
-**ENG-X3 Overdue Engineering Actions** is calculated from the shared action tracker (actions with SourceModule = Engineering), so nobody types it. EVM KPIs (SPI, CPI, SV, CV, EAC) stay Proposed until a valid cost-loaded baseline exists (spec 4.3).
+**KPIs selected on 2026-12-04** (Status = Active in the template): ENG-X3 Overdue Engineering Actions, ENG-S1 Milestone Achievement Rate, ENG-X7 High or Critical Risks Without a Current Response (new), and the EVM KPIs ENG-C1 to ENG-C5 for every project. ENG-S1 and ENG-X7 are typed weekly by their owner in KPIActuals until you confirm where engineering keeps milestone and risk data. Owners, departments and thresholds are still needed for each.
+
+**EVM (ENG-C1 to ENG-C5).** New register sheet **EVM**: one row per project per week with ProjectCode, ProjectName, WeekStart, PV, EV, AC (cumulative to date, from a cost-loaded baseline), BAC, EnteredBy, EnteredOn, Comment. `EVM.pq` is the only place the formulas live: SPI = EV/PV, CPI = EV/AC, SV = EV−PV, CV = EV−AC, EAC = BAC/CPI. A row with PV, EV or AC missing is flagged and gives no index; nothing is estimated. `KPIActuals.pq` adds one row per EVM KPI per week for all projects together (totals of the valid rows; EAC only when every project has a BAC), so these KPIs get the same thresholds, status, previous week and trend as the others. Typing a value for ENG-C1 to C5 or ENG-X3 in KPIActuals is flagged. Page 2 shows an "Earned value by project" table for the KPI week. A project register for investment management stays in Phase 2; ProjectCode here is only the label for the EVM breakdown.
+
+**ENG-X3 Overdue Engineering Actions** is calculated from the shared action tracker, so nobody types it. Decided 2026-12-04 (after the external review): it counts the overdue actions of the Engineering department, from whatever WOR section they came. The department is the action's own DepartmentID (kept on the row, so a later transfer of the owner does not rewrite history), or the owner's department when that is empty. Settings[EngineeringDepartmentID] names the Engineering department; when it is empty ENG-X3 shows "No data". The RAG rule stays as confirmed: a value exactly on a threshold stays in the better band (tested with ENG-S4 at exactly its critical value, Warning). ENG-C5 is labelled "EAC (CPI-based)". EVM KPIs (SPI, CPI, SV, CV, EAC) stay Proposed until a valid cost-loaded baseline exists (spec 4.3).
 
 ## 3. Report pages
 
@@ -48,8 +52,8 @@ Every page has the same meeting drop-down (synced). It lists held and planned me
 | 2 Engineering KPIs | 2 | KPI week; counts on track / warning / critical / missing; KPI table (actual, previous week, change, trend, target, warning, critical, coloured status, owner) for active KPIs; weekly trend chart |
 | 3 SHE | 1 | Placeholder until the SHE workbook is mapped |
 | 4 Purchasing | 3 | Placeholder until the Purchasing workbook is mapped |
-| 5 Actions & Escalations | 4, 5 | Action and escalation counts as of the meeting date; open actions table with overdue flag; escalation history |
-| 6 WOR History | all | One row per meeting with that week's figures; all priorities with status; all decisions |
+| 5 Actions & Escalations | 4, 5 | Action and escalation counts as of the meeting date; open actions table with overdue flag; escalation history; open and overdue actions by department and by owner |
+| 6 WOR History | all | One row per meeting with that week's figures; actions created and completed per week; all priorities with status; all decisions |
 | 7 Data Quality | – | Validation issues, import log, agenda with calculated time slots |
 
 ## 4. Test results (test register, meeting WOR-2026-W49)
@@ -71,8 +75,10 @@ To change queries, measures or pages, edit the source files and run `python tool
 
 ## 6. Open points
 
-- Confirm the status rule and `KPIReportingWeekOffset` (above).
+- ~~Confirm the status rule and `KPIReportingWeekOffset`~~ Confirmed 2026-12-04.
 - Confirm which KPIs become Active, with owners, targets and thresholds (Q4, Q5).
 - Pages 3 and 4 wait for the SHE and Purchasing workbooks.
-- A Date table and per-project or per-department KPI breakdowns are added when the real KPI data shows they are needed.
+- Per-project or per-department KPI breakdowns are added when the real KPI data shows they are needed.
+- The **Calendar** date table (spec 6.2) is built in Power Query (`powerquery/model/Calendar.pq`). A DAX calendar was tried first and caused a circular reference on refresh. KPIActuals[WeekStart] is related to it; Actions[CreatedDate] and [CompletionDate] are related but inactive and used by the weekly trend measures.
+- Owner and department charts show a "(Blank)" column for actions or KPIs without a valid owner or department. These rows are also listed as validation issues.
 - The test file was saved in the Power BI Project format; `WOR_Phase1.pbix` from the earlier test is no longer needed.

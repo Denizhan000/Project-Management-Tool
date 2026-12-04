@@ -1,4 +1,4 @@
-/// Date dimension (spec 6.2): whole years covering meetings, actions, KPI weeks and today. Weeks start on Monday.
+/// Date dimension (spec 6.2). Whole years covering meetings, actions, escalations, KPI weeks and today. Weeks start on Monday; ISOWeek and WeekLabel follow ISO 8601. Built in Power Query, not DAX: a DAX calendar that reads the tables related to it causes a circular dependency on refresh.
 table Calendar
 	lineageTag: 22a16a00-febb-5f45-86fc-09b96b8a5568
 	dataCategory: Time
@@ -9,8 +9,7 @@ table Calendar
 		formatString: yyyy-mm-dd
 		lineageTag: 3a3336df-077e-5193-898d-544bc6141c83
 		summarizeBy: none
-		isNameInferred
-		sourceColumn: [Date]
+		sourceColumn: Date
 
 		annotation SummarizationSetBy = Automatic
 
@@ -21,8 +20,7 @@ table Calendar
 		formatString: 0
 		lineageTag: 1c1deab9-38bb-54ea-95d1-f14c1fb8a094
 		summarizeBy: none
-		isNameInferred
-		sourceColumn: [Year]
+		sourceColumn: Year
 
 		annotation SummarizationSetBy = Automatic
 
@@ -31,8 +29,7 @@ table Calendar
 		formatString: 0
 		lineageTag: 5d927413-e4bc-5128-bb97-6ed74e5fdd21
 		summarizeBy: none
-		isNameInferred
-		sourceColumn: [MonthNo]
+		sourceColumn: MonthNo
 
 		annotation SummarizationSetBy = Automatic
 
@@ -40,8 +37,7 @@ table Calendar
 		dataType: string
 		lineageTag: 6dca4f1c-8045-56cd-9fe1-a380037dce1d
 		summarizeBy: none
-		isNameInferred
-		sourceColumn: [Month]
+		sourceColumn: Month
 
 		annotation SummarizationSetBy = Automatic
 
@@ -50,8 +46,7 @@ table Calendar
 		formatString: yyyy-mm-dd
 		lineageTag: b2aa3086-4cd2-50dd-824e-50d39a310f49
 		summarizeBy: none
-		isNameInferred
-		sourceColumn: [WeekStart]
+		sourceColumn: WeekStart
 
 		annotation SummarizationSetBy = Automatic
 
@@ -62,8 +57,7 @@ table Calendar
 		formatString: 0
 		lineageTag: cbf2053c-777e-596f-a20e-089143c8ea6b
 		summarizeBy: none
-		isNameInferred
-		sourceColumn: [ISOWeek]
+		sourceColumn: ISOWeek
 
 		annotation SummarizationSetBy = Automatic
 
@@ -71,25 +65,34 @@ table Calendar
 		dataType: string
 		lineageTag: b8aee5ea-f3d8-501a-b9cb-de16202e2c04
 		summarizeBy: none
-		isNameInferred
-		sourceColumn: [WeekLabel]
+		sourceColumn: WeekLabel
 
 		annotation SummarizationSetBy = Automatic
 
-	partition Calendar = calculated
+	partition Calendar = m
 		mode: import
 		source =
-				VAR mn = MINX ( { MIN ( Meetings[MeetingDate] ), MIN ( Actions[CreatedDate] ), MIN ( KPIActuals[WeekStart] ), MIN ( Escalations[EventDate] ) }, [Value] )
-				VAR mx = MAXX ( { MAX ( Meetings[MeetingDate] ), MAX ( Actions[CurrentDueDate] ), MAX ( KPIActuals[WeekStart] ), TODAY () }, [Value] )
-				VAR y0 = YEAR ( COALESCE ( mn, TODAY () ) )
-				VAR y1 = YEAR ( COALESCE ( mx, TODAY () ) )
-				RETURN
-				    ADDCOLUMNS (
-				        CALENDAR ( DATE ( y0, 1, 1 ), DATE ( y1, 12, 31 ) ),
-				        "Year", YEAR ( [Date] ),
-				        "MonthNo", MONTH ( [Date] ),
-				        "Month", FORMAT ( [Date], "yyyy-mm" ),
-				        "WeekStart", [Date] - WEEKDAY ( [Date], 2 ) + 1,
-				        "ISOWeek", WEEKNUM ( [Date], 21 ),
-				        "WeekLabel", FORMAT ( YEAR ( [Date] - WEEKDAY ( [Date], 2 ) + 4 ), "0" ) & "-W" & FORMAT ( WEEKNUM ( [Date], 21 ), "00" )
-				    )
+				let
+				    Dates = List.RemoveNulls(
+				        Meetings[MeetingDate] & Actions[CreatedDate] & Actions[CurrentDueDate] & Actions[CompletionDate]
+				        & Escalations[EventDate] & KPIActuals[WeekStart] & EVM[WeekStart] & {Date.From(DateTime.LocalNow())}),
+				    FirstDay = #date(Date.Year(List.Min(Dates)), 1, 1),
+				    LastDay = #date(Date.Year(List.Max(Dates)), 12, 31),
+				    Days = List.Dates(FirstDay, Duration.Days(LastDay - FirstDay) + 1, #duration(1, 0, 0, 0)),
+				    Base = Table.FromColumns({Days}, type table [Date = date]),
+				    Added = Table.AddColumn(Base, "Parts", each
+				        let
+				            d = [Date],
+				            ws = Date.StartOfWeek(d, Day.Monday),
+				            thu = Date.AddDays(ws, 3),
+				            isoWeek = Number.IntegerDivide(Date.DayOfYear(thu) - 1, 7) + 1
+				        in
+				            [Year = Date.Year(d), MonthNo = Date.Month(d), Month = Date.ToText(d, "yyyy-MM"), WeekStart = ws,
+				             ISOWeek = isoWeek, WeekLabel = Text.From(Date.Year(thu)) & "-W" & Text.PadStart(Text.From(isoWeek), 2, "0")]),
+				    Expanded = Table.ExpandRecordColumn(Added, "Parts", {"Year", "MonthNo", "Month", "WeekStart", "ISOWeek", "WeekLabel"}),
+				    Typed = Table.TransformColumnTypes(Expanded, {{"Year", Int64.Type}, {"MonthNo", Int64.Type}, {"Month", type text},
+				        {"WeekStart", type date}, {"ISOWeek", Int64.Type}, {"WeekLabel", type text}})
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

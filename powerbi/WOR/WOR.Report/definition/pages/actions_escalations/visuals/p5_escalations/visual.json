@@ -3,10 +3,10 @@
   "name": "p5_escalations",
   "position": {
     "x": 780,
-    "y": 280,
+    "y": 265,
     "z": 31,
     "width": 490,
-    "height": 430,
+    "height": 227,
     "tabOrder": 31
   },
   "visual": {

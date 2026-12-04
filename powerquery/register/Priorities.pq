@@ -12,6 +12,10 @@ let
     ]),
     Closed = fnClosedValues("PriorityStatus"),
     WithClosed = Table.AddColumn(Validated, "IsClosed", each
-        [Status] <> null and List.Contains(Closed, [Status], Comparer.OrdinalIgnoreCase), type logical)
+        [Status] <> null and List.Contains(Closed, [Status], Comparer.OrdinalIgnoreCase), type logical),
+    Names = Table.Buffer(Table.SelectColumns(Employees, {"EmployeeID", "DisplayName"})),
+    WithOwnerName = Table.AddColumn(WithClosed, "OwnerName", (r) =>
+        let m = Table.SelectRows(Names, each [EmployeeID] = r[OwnerID]) in
+        if Table.IsEmpty(m) then r[OwnerID] else m{0}[DisplayName], type nullable text)
 in
-    WithClosed
+    WithOwnerName
