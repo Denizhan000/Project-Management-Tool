@@ -1,6 +1,6 @@
 # Stage 9 – Acceptance test plan (Phase 1)
 
-**Status:** Draft. Automatic checks last run 2026-12-04 in Power BI Desktop: 38 of 38 PASS. Tests marked *Automated* run in Power BI Desktop with the made-up test register. Real-data tests wait for your files.
+**Status:** Draft. Automatic checks last run 2026-12-04 in Power BI Desktop: 43 of 43 PASS, and still 43 of 43 after a second refresh. Tests marked *Automated* run in Power BI Desktop with the made-up test register. Real-data tests wait for your files.
 **Test data:** `WOR_Register_TEST.xlsx`, built by `tools/build_test_register.py`. Every row in it is made up, and every expected value below was worked out by hand from those rows.
 
 ## 1. How to run the automatic checks
@@ -21,7 +21,7 @@ Status: **Met (test data)** = passes with the test register, still to be repeate
 | 2 | Purchasing data imported and refreshed reliably | Same, with the Purchasing workbook | **Blocked**: Purchasing workbook (Q3) |
 | 3 | Engineering KPIs defined and calculated with validated data | Automated: ENG-S2 actual 84, previous 82, change +2, Improving, Warning; ENG-S4 No data; W48 ENG-S4 Critical; ENG-X3 from the action tracker = 1 | **Met (test data)**. Real KPI list, owners and data **Blocked** (Q4, Q5) |
 | 4 | KPI targets and thresholds can be maintained | Automated: ENG-S2 target is 90 for W48 and 95 for W49, from two effective-dated threshold rows | **Met (test data)** |
-| 5 | Historical weekly KPI values preserved | A second value for the same KPI and week is flagged as a duplicate (validation issue), and past weeks keep the thresholds in force then | **Met (test data)** |
+| 5 | Historical weekly KPI values preserved | Automated: a second value for ENG-S2 in week 9 Nov is planted; both rows are flagged and neither value is used, so no value is silently replaced. Past weeks keep the thresholds in force then (criterion 4) | **Met (test data)** |
 | 6 | Shared action tracker across sections | One Actions table with SourceModule SHE, Purchasing, Engineering, WOR. Automated: open/overdue counts overall, by department (TEST-ENG 3 open, 1 overdue) and by owner (E01 2 open) | **Met (test data)**. Links to SHE/Purchasing record IDs checked only for presence until those workbooks are mapped |
 | 7 | Overdue actions identified | Automated: W49 overdue 1, overdue from previous weeks 1, due this week 1; W48 overdue 1 | **Met (test data)** |
 | 8 | Escalations and de-escalations recorded historically | Automated: W49 still escalated 2, awaiting decision 1, new 0, de-escalated 1. The event log keeps every level change | **Met (test data)** |
@@ -29,8 +29,8 @@ Status: **Met (test data)** = passes with the test register, still to be repeate
 | 10 | Decisions, recognition and feedback preserved | Each row carries a MeetingID; the History page lists all decisions and priorities by meeting | **Met (test data)** |
 | 11 | Report supports the eight-section agenda | Page per section group (overview 6–8, KPIs 2, SHE 1, Purchasing 3, actions and escalations 4–5); the agenda with time slots is on the Data Quality page | **Met** for 2 and 4–8. Sections 1 and 3 **Blocked** on the workbooks |
 | 12 | Historical meetings can be reviewed | Pick W48 in the meeting slicer: every page shows figures as of that date. Automated W48 checks above | **Met (test data)** |
-| 13 | Import errors and validation issues visible | Automated: 4 validation issues, exactly the ones planted in the test data; the import log shows processed and flagged rows per table | **Met (test data)** |
-| 14 | Refresh does not create duplicates | Refresh twice; all automated counts unchanged. Duplicate IDs are flagged, not loaded twice | **Met (test data)** for the register. SHE and Purchasing **Blocked** |
+| 13 | Import errors and validation issues visible | Automated: 9 validation issues, exactly the ones planted in the test data (unknown owner, closed action without completion date, 2 priorities, unknown KPI code, missing KPI value, duplicate decision ×2, duplicate KPI week ×2, invalid date). Flagged rows stay in the model. The import log shows processed and flagged rows per table | **Met (test data)** |
+| 14 | Refresh does not create duplicates | Refreshed twice on 2026-12-04; all 43 checks unchanged. A duplicate ID typed in the register is flagged (automated: DEC-001 twice), never merged or dropped | **Met (test data)** for the register. SHE and Purchasing **Blocked** |
 | 15 | Maintainable and documented | `docs/operating-guide.md`, stage documents, everything generated from the repository | **Open**: guide drafted, to be reviewed by you |
 
 ## 3. Manual checks after each change to the report
@@ -43,7 +43,11 @@ These are visual and cannot be checked by the query:
 - Page 6: the actions per week chart shows created and completed bars.
 - Page 7: the agenda time slots add up to the meeting length.
 
-## 4. Still to test with real data
+## 4. Refresh time
+
+With the test register a refresh takes under a minute, but the first refresh after the register file was replaced took about 4.5 minutes on the test PC. Measure this again with the real files.
+
+## 5. Still to test with real data
 
 - Refresh time with the real file sizes, and refresh from SharePoint or OneDrive if that is where the files will be (Q8).
 - Whether the people who will use the report can open it with your Power BI licences (Q9).

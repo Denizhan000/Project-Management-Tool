@@ -67,9 +67,13 @@ ROWS = {
     ],
     "tblDecisions": [
         ["DEC-001", "WOR-2026-W49", 4, "Test decision", "E01", D(2026, 11, 30), "A-0001"],
+        # broken on purpose: same DecisionID entered twice (both rows are flagged, neither is dropped)
+        ["DEC-001", "WOR-2026-W49", 4, "TEST duplicate decision", "E01", D(2026, 11, 30), "A-0001"],
     ],
     "tblRecognition": [
         ["REC-001", D(2026, 11, 30), "Test team", "TEST-ENG", "Test recognition", "WOR-2026-W49"],
+        # broken on purpose: a date typed as text that is not a real date
+        ["REC-002", "2026-13-45", "Test person", "TEST-SHE", "TEST invalid date", "WOR-2026-W49"],
     ],
     # KPI catalogue: two KPIs switched to Active with a test owner; all values are made up.
     "tblKPIs": [
@@ -84,6 +88,9 @@ ROWS = {
     ],
     "tblKPIActuals": [
         ["ENG-S2", D(2026, 11, 9), 88, None, "E01", D(2026, 11, 13)],
+        # broken on purpose: a second value for the same KPI and week; both rows are flagged so
+        # history is never overwritten silently (week 9 Nov is not a held meeting's KPI week)
+        ["ENG-S2", D(2026, 11, 9), 87, "TEST duplicate week", "E01", D(2026, 11, 14)],
         ["ENG-S2", D(2026, 11, 16), 82, None, "E01", D(2026, 11, 20)],
         ["ENG-S2", D(2026, 11, 23), 84, None, "E01", D(2026, 11, 27)],
         ["ENG-S4", D(2026, 11, 9), 2, None, "E01", D(2026, 11, 13)],

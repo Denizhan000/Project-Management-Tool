@@ -40,7 +40,12 @@ VAR t =
         ROW ( "Test", "WOR-2026-W49 Open Actions TEST-ENG", "Expected", 3, "Actual", CALCULATE ( [Open Actions], Meetings[MeetingID] = "WOR-2026-W49", Departments[DepartmentID] = "TEST-ENG" ) ),
         ROW ( "Test", "WOR-2026-W49 Overdue Actions TEST-ENG", "Expected", 1, "Actual", CALCULATE ( [Overdue Actions], Meetings[MeetingID] = "WOR-2026-W49", Departments[DepartmentID] = "TEST-ENG" ) ),
         ROW ( "Test", "WOR-2026-W49 Open Actions owner E01", "Expected", 2, "Actual", CALCULATE ( [Open Actions], Meetings[MeetingID] = "WOR-2026-W49", Employees[EmployeeID] = "E01" ) ),
-        ROW ( "Test", "All Validation Issues", "Expected", 4, "Actual", CALCULATE ( [Validation Issues] ) ),
+        ROW ( "Test", "All Validation Issues", "Expected", 9, "Actual", CALCULATE ( [Validation Issues] ) ),
+        ROW ( "Test", "Duplicate key rows flagged (2 decision, 2 KPI value)", "Expected", 4, "Actual", COUNTROWS ( FILTER ( ValidationIssues, CONTAINSSTRING ( ValidationIssues[Issues], "Duplicate" ) ) ) + 0 ),
+        ROW ( "Test", "Duplicate decision rows kept, not dropped", "Expected", 2, "Actual", COUNTROWS ( FILTER ( Decisions, Decisions[DecisionID] = "DEC-001" ) ) + 0 ),
+        ROW ( "Test", "Invalid date flagged", "Expected", 1, "Actual", COUNTROWS ( FILTER ( ValidationIssues, CONTAINSSTRING ( ValidationIssues[Issues], "is not a valid date" ) ) ) + 0 ),
+        ROW ( "Test", "Invalid date row kept", "Expected", 1, "Actual", COUNTROWS ( FILTER ( Recognition, Recognition[RecognitionID] = "REC-002" && ISBLANK ( Recognition[RecognitionDate] ) ) ) + 0 ),
+        ROW ( "Test", "Duplicate KPI week: no value used", "Expected", 1, "Actual", IF ( ISBLANK ( CALCULATE ( MAX ( KPIActuals[ActualValue] ), KPIActuals[KPICode] = "ENG-S2", KPIActuals[WeekStart] = DATE ( 2026, 11, 9 ), KPIActuals[IsValid] = TRUE () ) ), 1, 0 ) ),
         ROW ( "Test", "All Actions Completed", "Expected", 1, "Actual", CALCULATE ( [Actions Completed] ) )
     )
 RETURN
