@@ -1,0 +1,231 @@
+createOrReplace
+
+	relationship rel_Priorities_MeetingID_Meetings
+		fromColumn: Priorities.MeetingID
+		toColumn: Meetings.MeetingID
+
+	relationship rel_Decisions_MeetingID_Meetings
+		fromColumn: Decisions.MeetingID
+		toColumn: Meetings.MeetingID
+
+	relationship rel_Recognition_MeetingID_Meetings
+		fromColumn: Recognition.MeetingID
+		toColumn: Meetings.MeetingID
+
+	relationship rel_Feedback_MeetingID_Meetings
+		fromColumn: Feedback.MeetingID
+		toColumn: Meetings.MeetingID
+
+	relationship rel_Decisions_SectionNo_Agenda
+		fromColumn: Decisions.SectionNo
+		toColumn: Agenda.SectionNo
+
+	relationship rel_Actions_OwnerID_Employees
+		fromColumn: Actions.OwnerID
+		toColumn: Employees.EmployeeID
+
+	relationship rel_Actions_DepartmentID_Departments
+		fromColumn: Actions.DepartmentID
+		toColumn: Departments.DepartmentID
+
+	relationship rel_ActionUpdates_ActionID_Actions
+		fromColumn: ActionUpdates.ActionID
+		toColumn: Actions.ActionID
+
+	relationship rel_Escalations_RelatedActionID_Actions
+		isActive: false
+		fromColumn: Escalations.RelatedActionID
+		toColumn: Actions.ActionID
+
+	relationship rel_Actions_MeetingID_Meetings
+		isActive: false
+		fromColumn: Actions.MeetingID
+		toColumn: Meetings.MeetingID
+
+	relationship rel_Escalations_MeetingID_Meetings
+		isActive: false
+		fromColumn: Escalations.MeetingID
+		toColumn: Meetings.MeetingID
+
+	relationship rel_Employees_DepartmentID_Departments
+		isActive: false
+		fromColumn: Employees.DepartmentID
+		toColumn: Departments.DepartmentID
+
+	ref table _Measures
+
+		measure 'As Of Date' =
+				VAR d = MAX ( Meetings[MeetingDate] )
+				RETURN IF ( ISBLANK ( d ), TODAY (), d )
+
+		measure 'Week Start' =
+				VAR d = [As Of Date]
+				RETURN d - WEEKDAY ( d, 2 ) + 1
+
+		measure 'Week End' =
+				[Week Start] + 6
+
+		measure 'Meeting Label' =
+				VAR m = SELECTEDVALUE ( Meetings[MeetingID] )
+				RETURN IF ( ISBLANK ( m ), "Latest meeting", m ) & " · " & FORMAT ( [As Of Date], "dd mmm yyyy" )
+
+		measure 'Open Actions' =
+				VAR AsOf = [As Of Date]
+				RETURN
+				    COUNTROWS (
+				        FILTER (
+				            Actions,
+				            Actions[CreatedDate] <= AsOf
+				                && ( ISBLANK ( Actions[CompletionDate] ) || Actions[CompletionDate] > AsOf )
+				        )
+				    ) + 0
+
+		measure 'Overdue Actions' =
+				VAR AsOf = [As Of Date]
+				RETURN
+				    COUNTROWS (
+				        FILTER (
+				            Actions,
+				            Actions[CreatedDate] <= AsOf
+				                && ( ISBLANK ( Actions[CompletionDate] ) || Actions[CompletionDate] > AsOf )
+				                && Actions[CurrentDueDate] < AsOf
+				        )
+				    ) + 0
+
+		measure 'Actions Due This Week' =
+				VAR AsOf = [As Of Date]
+				VAR WS = [Week Start]
+				VAR WE = [Week End]
+				RETURN
+				    COUNTROWS (
+				        FILTER (
+				            Actions,
+				            Actions[CreatedDate] <= AsOf
+				                && ( ISBLANK ( Actions[CompletionDate] ) || Actions[CompletionDate] > AsOf )
+				                && Actions[CurrentDueDate] >= WS
+				                && Actions[CurrentDueDate] <= WE
+				        )
+				    ) + 0
+
+		measure 'Actions Overdue From Previous Weeks' =
+				VAR AsOf = [As Of Date]
+				VAR WS = [Week Start]
+				RETURN
+				    COUNTROWS (
+				        FILTER (
+				            Actions,
+				            Actions[CreatedDate] <= AsOf
+				                && ( ISBLANK ( Actions[CompletionDate] ) || Actions[CompletionDate] > AsOf )
+				                && Actions[CurrentDueDate] < WS
+				        )
+				    ) + 0
+
+		measure 'Actions Completed This Week' =
+				VAR WS = [Week Start]
+				VAR WE = [Week End]
+				RETURN
+				    COUNTROWS (
+				        FILTER (
+				            Actions,
+				            NOT ISBLANK ( Actions[CompletionDate] )
+				                && Actions[CompletionDate] >= WS
+				                && Actions[CompletionDate] <= WE
+				        )
+				    ) + 0
+
+		measure 'Actions With Changed Due Date' =
+				CALCULATE ( COUNTROWS ( Actions ), Actions[DueDateChanged] = TRUE () ) + 0
+
+		measure 'Action Is Overdue' =
+				VAR AsOf = [As Of Date]
+				RETURN
+				    IF (
+				        HASONEVALUE ( Actions[ActionID] ),
+				        VAR due = SELECTEDVALUE ( Actions[CurrentDueDate] )
+				        VAR done = SELECTEDVALUE ( Actions[CompletionDate] )
+				        RETURN IF ( due < AsOf && ( ISBLANK ( done ) || done > AsOf ), 1, 0 )
+				    )
+
+		measure 'Escalations Still Open' =
+				VAR AsOf = [As Of Date]
+				VAR LastEvents =
+				    ADDCOLUMNS (
+				        VALUES ( Escalations[EscalationID] ),
+				        "@last", CALCULATE ( MAX ( Escalations[EventDate] ), Escalations[EventDate] <= AsOf )
+				    )
+				RETURN
+				    COUNTROWS (
+				        FILTER (
+				            LastEvents,
+				            VAR l = [@last]
+				            RETURN
+				                NOT ISBLANK ( l )
+				                    && CALCULATE ( SELECTEDVALUE ( Escalations[IsClosed] ), Escalations[EventDate] = l ) = FALSE ()
+				        )
+				    ) + 0
+
+		measure 'Escalations Awaiting Decision' =
+				VAR AsOf = [As Of Date]
+				VAR LastEvents =
+				    ADDCOLUMNS (
+				        VALUES ( Escalations[EscalationID] ),
+				        "@last", CALCULATE ( MAX ( Escalations[EventDate] ), Escalations[EventDate] <= AsOf )
+				    )
+				RETURN
+				    COUNTROWS (
+				        FILTER (
+				            LastEvents,
+				            VAR l = [@last]
+				            RETURN
+				                NOT ISBLANK ( l )
+				                    && CALCULATE ( SELECTEDVALUE ( Escalations[Status] ), Escalations[EventDate] = l ) = "Awaiting Decision"
+				        )
+				    ) + 0
+
+		measure 'Escalations New This Week' =
+				VAR WS = [Week Start]
+				VAR WE = [Week End]
+				RETURN
+				    CALCULATE (
+				        DISTINCTCOUNT ( Escalations[EscalationID] ),
+				        Escalations[EscalationDate] >= WS,
+				        Escalations[EscalationDate] <= WE
+				    ) + 0
+
+		measure 'Escalations De-escalated This Week' =
+				VAR WS = [Week Start]
+				VAR WE = [Week End]
+				RETURN
+				    CALCULATE (
+				        DISTINCTCOUNT ( Escalations[EscalationID] ),
+				        Escalations[DeEscalationDate] >= WS,
+				        Escalations[DeEscalationDate] <= WE
+				    ) + 0
+
+		measure 'Priorities Recorded' =
+				COUNTROWS ( Priorities ) + 0
+
+		measure 'Priorities Check' =
+				IF ( HASONEVALUE ( Meetings[MeetingID] ),
+				    IF ( [Priorities Recorded] = 3, "3 priorities recorded", "Needs exactly 3 priorities (" & [Priorities Recorded] & " recorded)" )
+				)
+
+		measure 'Previous Meeting Priorities Open' =
+				VAR prev = SELECTEDVALUE ( Meetings[PreviousMeetingID] )
+				RETURN
+				    IF ( NOT ISBLANK ( prev ),
+				        CALCULATE ( COUNTROWS ( Priorities ), REMOVEFILTERS ( Meetings ), Priorities[MeetingID] = prev, Priorities[IsClosed] = FALSE () ) + 0
+				    )
+
+		measure 'Previous Meeting Priorities Completed' =
+				VAR prev = SELECTEDVALUE ( Meetings[PreviousMeetingID] )
+				RETURN
+				    IF ( NOT ISBLANK ( prev ),
+				        CALCULATE ( COUNTROWS ( Priorities ), REMOVEFILTERS ( Meetings ), Priorities[MeetingID] = prev, Priorities[IsClosed] = TRUE () ) + 0
+				    )
+
+		measure 'Validation Issues' =
+				COUNTROWS ( ValidationIssues ) + 0
+
+		measure 'Data Quality Status' =
+				IF ( [Validation Issues] = 0, "Data OK", [Validation Issues] & " data issue(s) – see Data Quality page" )

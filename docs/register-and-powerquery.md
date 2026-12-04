@@ -42,7 +42,8 @@ The values in Lists are spec values where the spec gives them. Action statuses a
 2. In Power BI Desktop, open **Transform data**, then **Manage Parameters**, then **New**. Name it `RegisterPath`, choose type Text and enter the full path.
 3. For every other `.pq` file, create a blank query: **New Source**, **Blank Query**, **Advanced Editor**. Paste the file's content and rename the query to the file name, for example `fnValidate` or `Actions`. Create them in this order: `functions/`, then `register/` (Settings, Lists, Departments, Employees, Meetings, Agenda, Actions, ActionUpdates, Escalations, Priorities, Decisions, Recognition, Feedback), then `checks/`, then `output/`.
 4. Turn off **Enable load** for the functions, `Settings`, `chk_Agenda` and `chk_Priorities`.
-5. **Close & Apply.** Then create these relationships in Model view:
+5. In **File > Options and settings > Options > Current file > Data load**, untick *Import relationships from data sources on first load* and *Autodetect new relationships after data is loaded*. Otherwise Power BI guesses dozens of wrong relationships between the ID columns.
+6. **Close & Apply.** Then create these relationships (the quickest way is step 7):
 
 | From (many) | To (one) | Active |
 |---|---|---|
@@ -59,8 +60,8 @@ The values in Lists are spec values where the spec gives them. Action statuses a
 | Escalations[MeetingID] | Meetings[MeetingID] | **No (inactive)**, for the same reason |
 | Employees[DepartmentID] | Departments[DepartmentID] | **No (inactive)**. This avoids two filter paths to Actions. |
 
-6. Create a measure table and paste the measures from `powerbi/measures.dax`, one measure at a time.
-7. A Date table is added in stage 8, together with the trend visuals.
+7. Create an empty measure table: **Modeling > New table**, `_Measures = ROW("x", 1)`. Then open **TMDL view**, paste the whole of `powerbi/model.tmdl` and click **Apply**. This adds all 12 relationships above and the 21 measures from `powerbi/measures.dax` in one step. The editor may still list "Cannot find name" warnings for measures that refer to other measures in the same script; they disappear once applied. Then click **Refresh now** in the yellow banner.
+8. A Date table is added in stage 8, together with the trend visuals.
 
 To move the files to SharePoint or OneDrive later, change only `fnGetWorkbook`.
 
@@ -83,7 +84,7 @@ To move the files to SharePoint or OneDrive later, change only `fnGetWorkbook`.
 
 ## 6. Known limitations and open points
 
-- **Not yet run in Power BI.** I wrote the M and DAX code without a Power BI environment. Only the structure has been checked: query and template names match (`tools/check_consistency.py`) and brackets balance. Please load it once in Power BI Desktop and send me any error messages. I'll fix them before stage 4c.
+- **Tested in Power BI Desktop on 2026-12-04** with the test register from `tools/build_test_register.py`. All 27 queries loaded without code changes. `ValidationIssues` lists exactly the 2 errors planted in the test data (action row with an unknown owner and missing completion date; meeting W49 with only 2 priorities), and `DataImportLog` row counts are correct. With meeting WOR-2026-W49 selected, all 16 measures checked returned the expected values: 4 open actions, 1 overdue, 1 due this week, 1 overdue from previous weeks, 0 completed this week, 2 escalations still open, 1 awaiting decision, 0 new, 1 de-escalated, 2 priorities recorded ("Needs exactly 3 priorities"), previous meeting's priorities 2 open / 1 completed, 2 validation issues. The test file is `WOR_Phase1.pbix`; it is not stored in the repo.
 - An action that is open "as of" a past meeting uses the **current** due date. ActionUpdates keeps the change history if exact past due dates are needed later.
 - Reference checks (owner, department, meeting) flag every row until Departments and Employees are filled.
 - History of the import log between refreshes needs the weekly snapshot (blueprint Q10).
